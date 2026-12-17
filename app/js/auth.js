@@ -1,5 +1,5 @@
 // app/js/auth.js
-import { auth, database, DB, getDB } from './firebase.js';
+import { auth, database, syncCloudToLocal, stopCloudSync } from './firebase.js';
 
 export let currentUser = null;
 
@@ -8,6 +8,8 @@ export function initAuth() {
         if (user) {
             checkUserRole(user.email);
         } else {
+            currentUser = null;
+            stopCloudSync();
             showLogin(true);
         }
     });
@@ -43,6 +45,8 @@ export function initAuth() {
     const btnLogout = document.getElementById('btn-logout');
     if(btnLogout) {
         btnLogout.addEventListener('click', () => {
+            stopCloudSync();
+            localStorage.removeItem('sppm_v12_users');
             auth.signOut().then(() => {
                 window.location.reload();
             });
@@ -71,15 +75,17 @@ function checkUserRole(email) {
             if(btnLogin) btnLogin.innerHTML = 'Acessar Sistema';
         }
     }).catch(err => {
-        console.warn("Nuvem inacessível, tentando cache...", err);
-        const localUsers = getDB(DB.USRS);
-        const foundLocal = localUsers.find(u => u.email && u.email.trim().toLowerCase() === cleanEmail);
-        if (foundLocal) {
-            applyLoginUI(foundLocal);
-        } else {
-            const btnLogin = document.getElementById('btn-login-submit');
-            if(btnLogin) btnLogin.innerHTML = 'Acessar Sistema';
+        // Sem atalho por cache: se não dá para confirmar a permissão no
+        // servidor, o acesso não é concedido.
+        console.warn("Não foi possível confirmar permissões:", err && err.code);
+        auth.signOut();
+        const errorMsg = document.getElementById('login-error');
+        if (errorMsg) {
+            errorMsg.innerText = "Não foi possível confirmar seu acesso. Verifique a conexão e tente novamente.";
+            errorMsg.style.display = 'block';
         }
+        const btnLogin = document.getElementById('btn-login-submit');
+        if(btnLogin) btnLogin.innerHTML = 'Acessar Sistema';
     });
 }
 
@@ -101,6 +107,10 @@ export function applyLoginUI(user) {
         el.style.display = (el.tagName === 'TD' || el.tagName === 'TH') ? 'table-cell' : 'flex';
     });
     
+    // Dados da nuvem só depois do login confirmado; a lista de usuários
+    // só é sincronizada para administradores.
+    syncCloudToLocal({ includeUsers: isAdmin }).catch(() => {});
+
     // Inicia a interface gráfica e o dashboard do ui.js
     if (typeof window.setupUI === 'function') {
         window.setupUI();
