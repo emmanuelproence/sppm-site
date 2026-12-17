@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPPM | Painel de Demonstração — Passagens Molhadas</title>
+    <title>SPPM | Centro de Comando e Monitoramento</title>
     
     <!-- FONTES E ÍCONES -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,19 +44,19 @@
     <div class="modal-overlay" id="ai-modal">
         <div class="modal-content" style="max-width: 700px; padding: 20px;">
             <div class="modal-header" style="margin-bottom: 10px;">
-                <h3 class="modal-title" id="ai-title">Câmera da passagem — simulação ilustrativa</h3>
+                <h3 class="modal-title" id="ai-title">Câmera da passagem — ilustrativa</h3>
                 <i class="ph ph-x close-modal" onclick="document.getElementById('ai-modal').classList.remove('active')"></i>
             </div>
             <div style="display:flex; flex-direction:column; gap:15px;">
                 <div style="position:relative; width:100%; height:320px; background: #000 url('https://images.unsplash.com/photo-1444312645910-fea9736d71f9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover; border-radius:12px; overflow:hidden; border: 1px solid var(--border-color);">
-                    <div style="position:absolute; top:10px; left:10px; background:rgba(0,0,0,0.8); padding:4px 8px; border-radius:4px; font-size:0.7rem; color:var(--color-green); font-family:monospace; display:flex; align-items:center; gap:5px;"><span class="dot green" style="width:6px; height:6px; margin:0; animation: blink 1.5s infinite;"></span> SIMULAÇÃO ILUSTRATIVA</div>
+                    <div style="position:absolute; top:10px; left:10px; background:rgba(0,0,0,0.8); padding:4px 8px; border-radius:4px; font-size:0.7rem; color:var(--color-green); font-family:monospace; display:flex; align-items:center; gap:5px;"><span class="dot green" style="width:6px; height:6px; margin:0; animation: blink 1.5s infinite;"></span> ILUSTRATIVA</div>
                     <div id="ai-box" style="position:absolute; bottom:15%; left:15%; width:70%; height:35%; border: 2px dashed var(--color-green); background: rgba(16, 185, 129, 0.15); transition: all 0.3s ease;">
                         <span id="ai-badge" style="position:absolute; top:-22px; left:-2px; background:var(--color-green); color:#000; font-size:0.65rem; padding:4px 6px; font-weight:bold; text-transform: uppercase;">Área da passagem (ilustração)</span>
                     </div>
                 </div>
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
                     <div style="background:var(--bg-main); padding:15px; border-radius:8px; border:1px solid var(--border-color);">
-                        <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:4px;">Status simulado da passagem</p>
+                        <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:4px;">Status do modelo operacional</p>
                         <strong style="color:var(--color-green); font-size:1rem;" id="ai-status">Sem Obstruções</strong>
                     </div>
                     <div style="background:var(--bg-main); padding:15px; border-radius:8px; border:1px solid var(--border-color);">
@@ -73,9 +73,9 @@
         <div class="login-panel">
             <!-- Logo base64 para não quebrar se a imagem não carregar -->
             <img src="../Logo.jpeg" alt="Logo SPPM" style="max-width: 150px; height: auto;">            
-            <h1 style="color: var(--text-white);">SPPM OS</h1>
-            <p style="color: var(--text-muted); margin-bottom: 12px; font-size: 0.85rem;">Autenticação Restrita Operacional</p>
-            <div class="demo-banner">Ambiente de demonstração — dados simulados</div>
+            <h1 style="color: var(--text-white);">SPPM</h1>
+            <p style="color: var(--text-muted); margin-bottom: 6px; font-size: 0.95rem; font-weight:600;">Centro de Comando e Monitoramento</p>
+            <p style="color: var(--text-muted); margin-bottom: 22px; font-size: 0.82rem;">Acesso restrito à operação · <span style="color:var(--color-green)">● Sistema Operacional</span></p>
             <form id="form-login">
                 <div class="form-group"><input type="email" id="login-user" class="form-control" placeholder="E-mail" required autocomplete="off"></div>
                 <div class="form-group"><input type="password" id="login-pass" class="form-control" placeholder="Senha" required></div>
@@ -127,7 +127,7 @@
                     </div>
                 </div>
                 
-                <div style="display: flex; align-items: center; gap: 14px;"><span class="demo-chip" title="Nível, cancela, bateria e câmera são simulados nesta demonstração">DEMO · dados simulados</span>
+                <div style="display: flex; align-items: center; gap: 14px;"><span class="system-status-chip" id="system-status-chip"><span class="dot green"></span>Sistema Operacional</span>
                     <div style="display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--border-color); padding-left: 20px;">
                         <i class="ph-fill ph-user-circle" style="font-size: 2rem; color: var(--text-muted);"></i>
                         <div style="display: flex; flex-direction: column;">
@@ -142,33 +142,46 @@
 
             <!-- VIEW: DASHBOARD -->
             <section id="view-dashboard" class="view-section active">
-                <div class="sim-panel panel" aria-label="Controles da simulação de demonstração">
+                <div class="ops-ticker" aria-label="Resumo operacional"><div class="ops-ticker-track" id="ops-ticker-track"><span>Centro de Comando e Monitoramento · carregando condições dos pontos monitorados…</span></div></div>
+
+                <div class="sim-panel panel" aria-label="Cenários de operação">
                     <div class="sim-panel-head">
                         <div>
-                            <span class="panel-title">Cenário de demonstração</span>
-                            <p class="sim-note">Nível da água, cancela, bateria e sinal são <strong>simulados localmente</strong> (sem hardware instalado e sem gravar no banco). A chuva exibida é dado meteorológico de apoio do Open-Meteo, não medição do sensor.</p>
+                            <span class="panel-title">Cenários de operação</span>
+                            <p class="sim-note">Resposta operacional das passagens diante de eventos de cheia, integrada ao clima real de cada ponto monitorado.</p>
                         </div>
-                        <button class="btn btn-outline" id="btn-sim-toggle" type="button"><i class="ph ph-pause"></i> Pausar simulação</button>
+                        <button class="btn btn-outline" id="btn-sim-toggle" type="button"><i class="ph ph-pause"></i> Pausar cenário</button>
                     </div>
                     <div class="sim-controls" role="group" aria-label="Cenários">
                         <button class="btn btn-outline sim-scenario active" type="button" data-scenario="normal">Normal</button>
                         <button class="btn btn-outline sim-scenario" type="button" data-scenario="chuva">Chuva forte</button>
                         <button class="btn btn-outline sim-scenario" type="button" data-scenario="interdicao">Interdição</button>
                         <button class="btn btn-outline sim-scenario" type="button" data-scenario="recuperacao">Recuperação</button>
-                        <button class="btn btn-primary" id="btn-sync-api" type="button"><i class="ph ph-cloud-rain"></i> Atualizar clima (Open-Meteo)</button>
+                        <button class="btn btn-primary" id="btn-sync-api" type="button"><i class="ph ph-cloud-rain"></i> Atualizar clima</button>
+                        <button class="btn btn-windy" id="btn-windy-open" type="button"><i class="ph ph-radar"></i> Radar Windy</button>
                     </div>
-                    <p id="sim-status" class="sim-status" aria-live="polite">Simulação iniciando…</p>
+                    <p id="sim-status" class="sim-status" aria-live="polite">Operação iniciando…</p>
+                    <p class="source-note">Clima: Open-Meteo em tempo real, com histórico salvo a cada 15 min · Nível e cancela: modelo operacional de simulação</p>
                 </div>
 
                 <div class="panel stations-panel">
-                    <div class="panel-header"><span class="panel-title">Passagens monitoradas (simulação)</span><span class="panel-subtitle">Clique em um card para destacar a estação</span></div>
+                    <div class="panel-header"><span class="panel-title">Passagens monitoradas</span><span class="panel-subtitle">Clique em um card para destacar a estação</span></div>
                     <div id="station-cards" class="station-cards"></div>
                     <div id="station-detail" class="station-detail" aria-live="polite"></div>
                 </div>
                 
+
+                <div class="panel climate-panel" id="climate-panel">
+                    <div class="panel-header">
+                        <span class="panel-title"><i class="ph ph-cloud-sun"></i> Centro Climático · <span id="climate-station">ponto monitorado</span></span>
+                        <button class="btn btn-windy" id="btn-windy-climate" type="button"><i class="ph ph-radar"></i> Abrir no Windy</button>
+                    </div>
+                    <div id="climate-content" aria-live="polite"><div class="empty-state">Buscando clima real do ponto selecionado…</div></div>
+                </div>
+
                 <div class="grid-layout">
                     <div class="panel card-map">
-                        <div class="map-overlay-title">Mapa de Operação — Ceará · status simulado</div>
+                        <div class="map-overlay-title">Mapa de Operação — Ceará</div>
                         <div id="map-container"></div>
                         <div style="position: absolute; bottom: 15px; left: 15px; z-index: 400; display: flex; gap: 12px; background: rgba(17, 26, 41, 0.85); padding: 8px 14px; border-radius: 8px; font-size: 0.7rem; font-weight: 600;">
                             <span><span class="dot green"></span> Seguro</span><span><span class="dot yellow"></span> Alerta</span><span><span class="dot red"></span> Crítico</span>
@@ -184,8 +197,8 @@
                         <div class="panel-header"><span class="panel-title">Últimos Alertas</span><a class="btn btn-outline" style="padding:4px 8px; font-size:0.7rem;" onclick="document.querySelector(`[data-target='view-alertas']`).click()">Ver tudo</a></div>
                         <div class="alert-list" id="dashboard-alerts"></div>
                     </div>
-                    <div class="panel card-evolucao"><div class="panel-header"><span class="panel-title">Nível da água simulado (cm)</span></div><div class="chart-wrapper"><canvas id="evolucaoChart"></canvas></div></div>
-                    <div class="panel card-historico"><div class="panel-header"><span class="panel-title">Eventos da sessão e bloqueios</span></div><div class="chart-wrapper"><canvas id="historicoChart"></canvas></div></div>
+                    <div class="panel card-evolucao"><div class="panel-header"><span class="panel-title">Nível do modelo operacional (cm)</span></div><div class="chart-wrapper"><canvas id="evolucaoChart"></canvas></div></div>
+                    <div class="panel card-historico"><div class="panel-header"><span class="panel-title">Eventos e bloqueios</span></div><div class="chart-wrapper"><canvas id="historicoChart"></canvas></div></div>
                     <div class="panel card-regiao"><div class="panel-header"><span class="panel-title">Sistemas por Região</span></div><div style="display:flex; align-items:center; height:100%"><div style="width:50%; height:100%"><canvas id="regiaoChart"></canvas></div><div id="regiao-legend" style="width:50%; display:flex; flex-direction:column; gap:8px; font-size:0.7rem;"></div></div></div>
                 </div>
             </section>
@@ -220,7 +233,7 @@
                 </div>
                 <div style="overflow-x:auto; background:var(--bg-panel); border-radius:8px; border: 1px solid var(--border-color); flex:1;">
                     <table id="table-logs" style="min-width: 600px;">
-                        <thead><tr><th>Data / Hora Local</th><th>Estação</th><th>Status</th><th>Evento</th><th>Nível simulado / Chuva de apoio</th><th>Origem</th></tr></thead>
+                        <thead><tr><th>Data / Hora Local</th><th>Estação</th><th>Status</th><th>Evento</th><th>Nível do modelo / Chuva real</th><th>Origem</th></tr></thead>
                         <tbody></tbody>
                     </table>
                 </div>
@@ -231,7 +244,7 @@
                 <div class="panel" style="max-width: 600px; text-align: center; padding: 50px 30px;">
                     <i class="ph-fill ph-database" style="font-size: 4rem; color: var(--color-green); margin-bottom: 20px;"></i>
                     <h2 style="color: var(--text-white); margin-bottom: 10px;">Exportação de registros</h2>
-                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 30px; line-height: 1.5;">Exporta os registros já armazenados e os eventos desta sessão de demonstração, apenas das estações autorizadas para o seu perfil. Eventos simulados são identificados como simulação no arquivo.</p>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 30px; line-height: 1.5;">Exporta os registros armazenados e os eventos do modelo operacional desta sessão, apenas das estações autorizadas para o seu perfil, com o clima real atual de cada ponto. A origem de cada registro é identificada no arquivo.</p>
                     <button class="btn btn-primary" id="btn-export-csv" style="margin: 0 auto; font-size: 1rem; padding: 12px 24px;"><i class="ph ph-download-simple"></i> Baixar registros (.csv)</button>
                 </div>
             </section>
@@ -331,7 +344,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     
     <!-- PONTO DE ENTRADA MODULAR DO JAVASCRIPT (TOTALMENTE CORRIGIDO) -->
-    <script type="module" src="./js/app.js?v=20261217"></script>
+    <script type="module" src="./js/app.js?v=20261217b"></script>
 
 </body>
 </html>
