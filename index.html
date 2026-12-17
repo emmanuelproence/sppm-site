@@ -488,6 +488,39 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
   .bento-card, .contact-wrapper, .modern-form { padding: 24px 20px; }
   .partner-strip { padding: 22px; }
 }
+
+/* COMERCIAL: confiança, públicos, oferta, jornada e CTA mobile */
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 3px; }
+.trust-strip { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px; margin-top:26px; font-size:.86rem; font-weight:600; color:var(--text-main); }
+.trust-strip span::before { content:"✓ "; color:var(--status-green); font-weight:800; }
+.audience-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+.audience-card .who { font-size:.76rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--brand-amber-light); display:block; margin-bottom:10px; }
+.cost-strip { margin-top:22px; padding:24px 28px; border-radius:var(--radius-xl); border:1px solid rgba(244,63,94,.35); background:linear-gradient(135deg,rgba(244,63,94,.10),var(--surface)); display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; }
+.cost-strip strong { color:var(--text-main); font-family:'Plus Jakarta Sans',sans-serif; font-size:1.08rem; display:block; margin-bottom:6px; }
+.offer-wrap { display:grid; grid-template-columns:1.05fr .95fr; gap:44px; align-items:center; background:linear-gradient(145deg,rgba(245,158,11,.12),var(--surface) 45%); border:1px solid rgba(245,158,11,.35); border-radius:32px; padding:48px; box-shadow:var(--card-shadow); }
+.offer-wrap h2 { font-size:clamp(1.9rem,3.4vw,2.7rem); margin-bottom:16px; }
+.offer-list { list-style:none; display:grid; gap:14px; margin:22px 0 28px; }
+.offer-list li { display:flex; gap:12px; align-items:flex-start; color:var(--text-main); font-weight:500; }
+.offer-list .check { width:24px;height:24px;border-radius:50%;background:rgba(16,185,129,.16);color:var(--status-green);display:flex;align-items:center;justify-content:center;flex:none;font-weight:800; }
+.offer-note { font-size:.84rem; color:var(--text-muted); margin-top:16px; }
+.offer-panel { background:var(--surface-solid); border:1px solid var(--border-highlight); border-radius:var(--radius-xl); padding:32px; }
+.offer-panel h3 { margin-bottom:18px; }
+.journey { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:34px; }
+.journey-step { background:var(--surface); border:1px solid var(--border-highlight); border-radius:var(--radius-lg); padding:22px 18px; position:relative; }
+.journey-step b { width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:12px; }
+.journey-step h3 { font-size:1rem; margin-bottom:8px; }
+.journey-step p { font-size:.86rem; }
+.mobile-cta { display:none; }
+.operator-link { color:var(--text-muted); font-size:.78rem; text-decoration:none; }
+.operator-link:hover { color:var(--text-main); text-decoration:underline; }
+@media (max-width:1060px){ .audience-grid{grid-template-columns:1fr} .offer-wrap{grid-template-columns:1fr} .journey{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:760px){
+  .journey{grid-template-columns:1fr} .offer-wrap{padding:28px 22px}
+  body{padding-bottom:76px}
+  .mobile-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:fixed;left:12px;right:12px;bottom:12px;z-index:1200;padding:10px;border-radius:20px;background:var(--nav-glass);backdrop-filter:blur(18px);border:1px solid var(--border-highlight);box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .3s ease,opacity .3s ease}
+  .mobile-cta .btn{padding:13px 10px;font-size:.88rem}
+  .mobile-cta.hidden{transform:translateY(120%);opacity:0;pointer-events:none}
+}
 </style>
 </head>
 <body>
@@ -510,6 +543,7 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
       <li><a href="#comando">Centro de Comando</a></li>
       <li><a href="#impacto">Dados & Impacto</a></li>
       <li><a href="#engenharia">Engenharia</a></li>
+      <li><a href="#piloto">Projeto-Piloto</a></li>
       <li><a href="#b2g">Para Municípios</a></li>
     </ul>
 
@@ -535,14 +569,21 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
 
   <div class="wrap hero-inner">
     <div class="hero-main reveal">
-      <span class="pill"><i></i> Tecnologia Patenteada · Defesa Civil & Municípios</span>
+      <span class="pill"><i></i> Para Prefeituras e Defesa Civil · Ecossistema UFC / PARTEC</span>
       <h1>Segurança automática que fecha a travessia <span>antes da enxurrada.</span></h1>
       <p>
-        Unidades inteligentes que monitoram o nível do rio em tempo real e bloqueiam fisicamente passagens molhadas em menos de 30 segundos — 100% movidas a energia solar e integradas à gestão municipal.
+        Prefeito, a próxima enxurrada não precisa virar tragédia no seu município: o SPPM monitora o nível do rio e <strong>bloqueia fisicamente a passagem molhada em menos de 30 segundos</strong>, com energia solar, mesmo sem internet — e avisa a Defesa Civil em tempo real.
       </p>
       <div class="hero-cta">
-        <a href="#contato" class="btn btn-primary">Levar o SPPM para Meu Município</a>
-        <a href="#operacao" class="btn btn-glass">Conhecer a Tecnologia</a>
+        <a href="#contato" class="btn btn-primary">Solicitar Projeto-Piloto</a>
+        <a href="#operacao" class="btn btn-glass">Ver Como Funciona</a>
+      </div>
+      <div class="trust-strip" aria-label="Diferenciais do SPPM">
+        <span>Bloqueio físico em &lt;30s</span>
+        <span>100% solar</span>
+        <span>Funciona sem internet</span>
+        <span>Alertas para a Defesa Civil</span>
+        <span>Base UFC / PARTEC</span>
       </div>
     </div>
 
@@ -566,6 +607,45 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
     </div>
   </div>
 </header>
+
+
+<!-- BENEFÍCIOS POR PÚBLICO -->
+<section id="publico" style="padding-bottom:20px">
+  <div class="wrap">
+    <div class="sec-header reveal">
+      <span class="pill"><i></i> Para Quem Decide</span>
+      <h2>Uma decisão que protege vidas — e a gestão</h2>
+      <p>Sinalização e boa vontade não param um veículo diante da correnteza. O SPPM coloca uma barreira física automática no ponto crítico, antes que alguém tente atravessar.</p>
+    </div>
+    <div class="audience-grid reveal">
+      <article class="clean-card audience-card">
+        <span class="who">Para o Prefeito</span>
+        <h3>Prevenção visível, com caminho de contratação</h3>
+        <p>Comece por uma passagem crítica, com diagnóstico do ponto e contratação estruturada para o setor público — inclusive via CPSI, pelo Marco Legal das Startups.</p>
+        <ul class="clean-list"><li>Projeto-piloto em 1 ponto crítico</li><li>Suporte técnico e jurídico</li><li>Relatórios para prestação de contas</li></ul>
+      </article>
+      <article class="clean-card audience-card">
+        <span class="who">Para a Defesa Civil</span>
+        <h3>Alerta e interdição sem depender de alguém no local</h3>
+        <p>Monitoramento contínuo, sinalização luminosa e sonora e fechamento automático — mesmo de madrugada, sob chuva forte e sem internet.</p>
+        <ul class="clean-list"><li>Alertas em tempo real</li><li>Histórico de interdições</li><li>Reabertura após recuo seguro</li></ul>
+      </article>
+      <article class="clean-card audience-card">
+        <span class="who">Para Obras e Infraestrutura</span>
+        <h3>Priorização com dados, manutenção planejada</h3>
+        <p>Passagens classificadas por nível de risco para investir primeiro onde o perigo é maior, com instalação, configuração e comissionamento completos.</p>
+        <ul class="clean-list"><li>Diagnóstico e classificação de risco</li><li>Instalação turnkey</li><li>Manutenção preventiva programada</li></ul>
+      </article>
+    </div>
+    <div class="cost-strip reveal">
+      <div>
+        <strong>O custo de não agir já está nos dados</strong>
+        <span>380 passagens classificadas como alto risco no levantamento regional e ocorrências fatais registradas pela imprensa e pelos Bombeiros. A pergunta não é se a água vai subir — é se a travessia estará fechada quando isso acontecer.</span>
+      </div>
+      <a href="#impacto" class="btn btn-glass btn-sm">Ver os dados</a>
+    </div>
+  </div>
+</section>
 
 <!-- VITRINE INTERATIVA DE OPERAÇÃO -->
 <section id="operacao">
@@ -720,6 +800,36 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
   <img id="lightboxImg" alt="Centro de Comando SPPM Ampliado" loading="lazy" decoding="async">
 </div>
 
+
+<!-- OFERTA DE ENTRADA: PROJETO-PILOTO -->
+<section id="piloto">
+  <div class="wrap">
+    <div class="offer-wrap reveal">
+      <div>
+        <span class="pill"><i></i> Comece por Uma Passagem</span>
+        <h2>Projeto-piloto na passagem mais crítica do seu município</h2>
+        <p>Você não precisa proteger todas as travessias de uma vez. Comece pelo ponto que mais preocupa a Defesa Civil, valide a operação no seu território e só então planeje a expansão para os demais pontos de risco.</p>
+        <div class="hero-cta" style="justify-content:flex-start;margin-top:26px">
+          <a href="https://wa.me/558589286660?text=Ol%C3%A1%2C%20equipe%20SPPM!%20Quero%20conhecer%20o%20projeto-piloto%20para%20uma%20passagem%20molhada%20cr%C3%ADtica%20do%20meu%20munic%C3%ADpio." target="_blank" rel="noopener" class="btn btn-wa">Falar no WhatsApp</a>
+          <a href="#contato" class="btn btn-primary">Solicitar Diagnóstico</a>
+        </div>
+        <p class="offer-note">Escopo e condições são definidos após o diagnóstico do ponto e apresentados em proposta formal ao município.</p>
+      </div>
+      <div class="offer-panel">
+        <h3>O que o município recebe</h3>
+        <ul class="offer-list">
+          <li><span class="check">✓</span> Diagnóstico e classificação de risco da passagem escolhida</li>
+          <li><span class="check">✓</span> Instalação, configuração e comissionamento do módulo de bloqueio</li>
+          <li><span class="check">✓</span> Monitoramento e alertas para a gestão municipal e a Defesa Civil</li>
+          <li><span class="check">✓</span> Relatórios de interdição e histórico de eventos do ponto</li>
+          <li><span class="check">✓</span> Orientação de manutenção preventiva e suporte técnico</li>
+        </ul>
+        <p class="offer-note">Contratação por CPSI, convênio ou licitação, conforme o caminho jurídico do município.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- DADOS REAIS E IMPACTO (BENTO GRID) -->
 <section id="impacto">
   <div class="wrap">
@@ -871,7 +981,15 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
       <p>Atendemos Prefeituras, Governos Estaduais e Defesa Civil com suporte técnico e jurídico completo.</p>
     </div>
 
-    <!-- Layout adaptado sem o item 6 de Transferência de Tecnologia -->
+
+    <div class="journey reveal" aria-label="Jornada de contratação">
+      <div class="journey-step"><b>1</b><h3>Diagnóstico</h3><p>Identificamos a passagem crítica e o nível de risco do ponto.</p></div>
+      <div class="journey-step"><b>2</b><h3>Proposta</h3><p>Termo de referência e escopo do piloto para a realidade do município.</p></div>
+      <div class="journey-step"><b>3</b><h3>Contratação</h3><p>CPSI, convênio ou licitação, com suporte técnico e jurídico.</p></div>
+      <div class="journey-step"><b>4</b><h3>Instalação</h3><p>Engenharia, instalação, configuração e comissionamento completos.</p></div>
+      <div class="journey-step"><b>5</b><h3>Operação</h3><p>Monitoramento, alertas, relatórios e manutenção programada.</p></div>
+    </div>
+    <!-- Modalidades e serviços de contratação -->
     <div class="cards-3 reveal">
       <div class="clean-card">
         <h3>1. Contratos & CPSI</h3>
@@ -918,6 +1036,19 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
         <summary>Como a prefeitura pode iniciar com um Projeto-Piloto de forma rápida?</summary>
         <p>Além de licitações tradicionais, o município pode contratar o projeto-piloto com agilidade jurídica por meio do CPSI (Contrato Público de Solução Inovadora — Marco Legal das Startups, Lei Complementar nº 182/2021) ou termos de cooperação.</p>
       </details>
+
+      <details>
+        <summary>Preciso contratar todas as passagens do município de uma vez?</summary>
+        <p>Não. O caminho recomendado é começar com um projeto-piloto em uma passagem crítica, validar a operação e depois expandir para outros pontos conforme o nível de risco e o planejamento do município.</p>
+      </details>
+      <details>
+        <summary>Quem recebe os alertas quando a passagem é interditada?</summary>
+        <p>A gestão municipal e as equipes da Defesa Civil acompanham o mapa de operação, os alertas e o histórico pelo Centro de Comando e Monitoramento, enquanto o bloqueio físico acontece automaticamente no local.</p>
+      </details>
+      <details>
+        <summary>Como funciona a manutenção depois da instalação?</summary>
+        <p>Há planos de manutenção preventiva antes da quadra chuvosa, assistência corretiva e suporte técnico especializado, além do acompanhamento da saúde das unidades e do histórico de eventos.</p>
+      </details>
       <details>
         <summary>Há risco de um veículo ficar preso entre as cancelas no momento do fechamento?</summary>
         <p>Não. O fechamento físico é precedido de sinalização luminosa amarela/vermelha e sirene sonora, e as cancelas bloqueiam o acesso à travessia, garantindo saída livre para quem já estiver sobre a passagem.</p>
@@ -932,8 +1063,8 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
     <div class="contact-wrapper reveal">
       <div>
         <span class="pill"><i></i> Atendimento Institucional</span>
-        <h2 style="font-size:clamp(1.85rem,3.2vw,2.6rem);margin-bottom:14px">Leve o SPPM para proteger o seu município</h2>
-        <p>Fale diretamente com nossa equipe técnica para agendar uma demonstração ou solicitar o termo de referência para um projeto-piloto na passagem mais crítica da sua cidade.</p>
+        <h2 style="font-size:clamp(1.85rem,3.2vw,2.6rem);margin-bottom:14px">Proteja a passagem mais crítica do seu município</h2>
+        <p>Conte para a nossa equipe onde fica o ponto que mais preocupa o seu município. A partir daí, agendamos uma conversa, apresentamos a solução e preparamos o caminho do diagnóstico e do projeto-piloto.</p>
 
         <div class="direct-channels">
           <div class="channel-item">
@@ -967,8 +1098,8 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
       </div>
 
       <div class="modern-form">
-        <h3>Solicitar Proposta ou Apresentação</h3>
-        <p>Preencha os dados abaixo para falar diretamente conosco:</p>
+        <h3>Peça o diagnóstico do seu município</h3>
+        <p>Preencha e envie pelo canal que preferir. Seus dados vão direto para a equipe SPPM, já organizados para o primeiro contato.</p>
 
         <form id="leadForm" onsubmit="return false;">
           <div class="form-grid-2">
@@ -1004,11 +1135,11 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
           </div>
 
           <div class="submit-row">
+            <button type="button" class="btn btn-wa" onclick="enviarContato('whats')">
+              Enviar pelo WhatsApp
+            </button>
             <button type="button" class="btn btn-primary" onclick="enviarContato('email')">
               Enviar por E-mail
-            </button>
-            <button type="button" class="btn btn-wa" onclick="enviarContato('whats')">
-              Chamar no WhatsApp
             </button>
           </div>
         </form>
@@ -1072,15 +1203,12 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
         <a href="mailto:sppm.infra@gmail.com">sppm.infra@gmail.com</a>
       </div>
 
-      <!-- ACESSO AO PAINEL DE COMANDO -->
       <div class="f-col">
-        <h4>Acesso Operacional</h4>
-        <div class="restricted-card">
-          <p>Portal restrito para operadores credenciados e equipes da Defesa Civil:</p>
-          <a href="app/" target="_blank" rel="noopener" class="btn btn-glass btn-sm" style="width:100%">
-            Acessar Painel de Comando →
-          </a>
-        </div>
+        <h4>Contato Comercial</h4>
+        <a href="https://wa.me/558589286660?text=Ol%C3%A1%2C%20equipe%20SPPM!%20Quero%20conhecer%20o%20projeto-piloto%20para%20uma%20passagem%20molhada%20cr%C3%ADtica%20do%20meu%20munic%C3%ADpio." target="_blank" rel="noopener">WhatsApp · +55 85 8928-6660</a>
+        <a href="mailto:sppm.infra@gmail.com">sppm.infra@gmail.com</a>
+        <a href="#piloto">Projeto-Piloto</a>
+        <a href="#contato">Solicitar Diagnóstico</a>
       </div>
     </div>
 
@@ -1090,12 +1218,27 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
 
     <div class="footer-bottom">
       <span>© <span id="anoAtual"></span> SPPM — Sistema de Proteção de Passagens Molhadas. Todos os direitos reservados.</span>
-      <span>Fortaleza, Ceará — Brasil</span>
+      <span>Fortaleza, Ceará — Brasil · <a class="operator-link" href="app/" target="_blank" rel="noopener">Acesso restrito · Operadores</a></span>
     </div>
   </div>
 </footer>
 
+<div class="mobile-cta" id="mobileCta" aria-label="Ações rápidas">
+  <a href="https://wa.me/558589286660?text=Ol%C3%A1%2C%20equipe%20SPPM!%20Quero%20conhecer%20o%20projeto-piloto%20para%20uma%20passagem%20molhada%20cr%C3%ADtica%20do%20meu%20munic%C3%ADpio." target="_blank" rel="noopener" class="btn btn-wa">WhatsApp</a>
+  <a href="#contato" class="btn btn-primary">Solicitar Piloto</a>
+</div>
+
 <script>
+// CTA fixo mobile: some quando o formulário de contato está visível
+(function setupMobileCta() {
+  const bar = document.getElementById('mobileCta');
+  const contato = document.getElementById('contato');
+  if (!bar || !contato || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver((entries) => {
+    entries.forEach(e => bar.classList.toggle('hidden', e.isIntersecting));
+  }, { threshold: 0.12 }).observe(contato);
+})();
+
 // Alternância de Tema
 (function setupTheme() {
   const root = document.documentElement;
