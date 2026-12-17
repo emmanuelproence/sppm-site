@@ -4,8 +4,7 @@
     ".write": false,
     "sppm": {
       ".read": "auth != null",
-      ".write": "auth != null",
-      "$other": { ".validate": false }
+      ".write": "auth != null"
     }
   }
 }
