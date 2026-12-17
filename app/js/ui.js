@@ -145,9 +145,10 @@ function setupSmartFilters() {
 }
 
 // ====================================================
-// 1. SIMULAÇÃO LOCAL DE DEMONSTRAÇÃO + DASHBOARD
-// Nível/cancela/bateria/sinal são simulados no navegador.
-// Nada aqui é gravado no Firebase ou no localStorage de logs.
+// 1. MODELO OPERACIONAL + DASHBOARD
+// Nível/cancela/bateria/sinal vêm do modelo operacional de simulação local.
+// O clima exibido é real (Open-Meteo, telemetry.js) e seu histórico é salvo
+// no Firebase; o modelo operacional não é gravado como telemetria real.
 // ====================================================
 const ALERT_LEVEL_CM = 50;
 const BLOCK_LEVEL_CM = 90;
@@ -201,7 +202,7 @@ function addSimEvent(station, status, event, level) {
         id: `sim-${Date.now()}-${sim.events.length}`,
         date: formatDateTime(), station: station.name, status, event,
         level: Math.round(level), precip: weather ? weather.precip : '',
-        source: 'Simulação (sessão)'
+        source: 'Modelo operacional (sessão)'
     });
     if (sim.events.length > 200) sim.events.length = 200;
 }
@@ -222,12 +223,12 @@ function setScenario(name) {
     const stations = getScopedStations();
     ensureSimStates(stations);
     const pilot = pilotStation(stations);
-    if (pilot) addSimEvent(pilot, simState(pilot).status, `Cenário de demonstração iniciado: ${SCENARIO_LABELS[name]}`, simState(pilot).level);
+    if (pilot) addSimEvent(pilot, simState(pilot).status, `Cenário de operação iniciado: ${SCENARIO_LABELS[name]}`, simState(pilot).level);
     simTick();
 }
 function updateSimToggle() {
     const btn = document.getElementById('btn-sim-toggle');
-    if (btn) btn.innerHTML = sim.running ? '<i class="ph ph-pause"></i> Pausar simulação' : '<i class="ph ph-play"></i> Retomar simulação';
+    if (btn) btn.innerHTML = sim.running ? '<i class="ph ph-pause"></i> Pausar cenário' : '<i class="ph ph-play"></i> Retomar cenário';
 }
 function simTick() {
     const stations = getScopedStations();
@@ -254,25 +255,25 @@ function simTick() {
             state.status = newStatus;
             statusChanged = true;
             const messages = {
-                Alerta: `Nível simulado atingiu ${Math.round(state.level)} cm — alerta preventivo`,
-                Interditado: `Nível simulado atingiu ${Math.round(state.level)} cm — interdição acionada`,
-                Normal: previous === 'Interditado' ? 'Nível simulado recuou para faixa segura' : 'Nível simulado voltou ao normal'
+                Alerta: `Nível do modelo atingiu ${Math.round(state.level)} cm — alerta preventivo`,
+                Interditado: `Nível do modelo atingiu ${Math.round(state.level)} cm — interdição acionada`,
+                Normal: previous === 'Interditado' ? 'Nível do modelo recuou para faixa segura' : 'Nível do modelo voltou ao normal'
             };
             addSimEvent(st, newStatus, messages[newStatus], state.level);
         }
 
         if (state.level >= BLOCK_LEVEL_CM && state.gate === 'Aberta') {
             state.gate = 'Fechando'; state.gateTicks = 0;
-            addSimEvent(st, state.status, 'Cancela simulada fechando', state.level);
+            addSimEvent(st, state.status, 'Cancela fechando (modelo operacional)', state.level);
         } else if (state.gate === 'Fechando') {
             state.gate = 'Fechada';
-            addSimEvent(st, state.status, 'Cancela simulada fechada — travessia bloqueada', state.level);
+            addSimEvent(st, state.status, 'Cancela fechada — travessia bloqueada (modelo operacional)', state.level);
         } else if (state.level < 45 && state.gate === 'Fechada') {
             state.gate = 'Abrindo';
-            addSimEvent(st, state.status, 'Cancela simulada abrindo após recuo seguro', state.level);
+            addSimEvent(st, state.status, 'Cancela abrindo após recuo seguro (modelo operacional)', state.level);
         } else if (state.gate === 'Abrindo') {
             state.gate = 'Aberta';
-            addSimEvent(st, state.status, 'Cancela simulada aberta — travessia liberada', state.level);
+            addSimEvent(st, state.status, 'Cancela aberta — travessia liberada (modelo operacional)', state.level);
         }
     });
 
@@ -297,6 +298,11 @@ function setupDashboard() {
         try { await syncAPI(); } finally { syncBtn.disabled = false; syncBtn.innerHTML = original; }
     });
 
+    ['btn-windy-open', 'btn-windy-climate'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.addEventListener('click', () => window.openWindyRadar());
+    });
+
     document.querySelectorAll('.sim-scenario').forEach(btn => {
         btn.addEventListener('click', () => setScenario(btn.dataset.scenario));
     });
@@ -318,7 +324,7 @@ function setupDashboard() {
     const stations = getScopedStations();
     ensureSimStates(stations);
     const pilot = pilotStation(stations);
-    if (pilot && !sim.events.length) addSimEvent(pilot, simState(pilot).status, 'Demonstração iniciada — cenário Normal (dados simulados)', simState(pilot).level);
+    if (pilot && !sim.events.length) addSimEvent(pilot, simState(pilot).status, 'Operação iniciada — cenário Normal', simState(pilot).level);
     renderDashboard();
     startSimulation();
 }
@@ -350,7 +356,7 @@ function renderSimStatus(stations) {
     if (!el) return;
     const pilot = pilotStation(stations);
     const pilotText = pilot ? ` · Estação piloto: <strong>${esc(pilot.name)}</strong> — ${Math.round(simState(pilot).level)} cm, cancela ${esc(simState(pilot).gate.toLowerCase())}` : '';
-    el.innerHTML = `${sim.running ? '▶ Simulação rodando' : '⏸ Simulação pausada'} · Cenário: <strong>${esc(SCENARIO_LABELS[sim.scenario])}</strong>${pilotText} · Atualização a cada 2s, somente nesta sessão.`;
+    el.innerHTML = `${sim.running ? '▶ Cenário operacional ativo' : '⏸ Cenário pausado'} · Cenário: <strong>${esc(SCENARIO_LABELS[sim.scenario])}</strong>${pilotText} · Clima real atualizado a cada 10 min.`;
 }
 
 function renderDashboard(options = {}) {
@@ -364,7 +370,7 @@ function renderDashboard(options = {}) {
     if (resumoGrid) {
         resumoGrid.innerHTML = `
             <button type="button" class="kpi-card" style="border-left-color: var(--theme-color);text-align:left" onclick="window.sppmNavigate('view-mapa')">
-                <span class="kpi-title">Passagens seguras (simulação)</span>
+                <span class="kpi-title">Passagens seguras</span>
                 <span class="kpi-value">${op} <span>/ ${stations.length}</span></span>
             </button>
             <button type="button" class="kpi-card" style="border-left-color: #ff3366;text-align:left" onclick="window.sppmNavigate('view-alertas')">
@@ -372,7 +378,7 @@ function renderDashboard(options = {}) {
                 <span class="kpi-value">${inT} <span>locais</span></span>
             </button>
             <button type="button" class="kpi-card" style="border-left-color: #0ea5e9;text-align:left" onclick="window.sppmNavigate('view-alertas')">
-                <span class="kpi-title">Maior nível simulado</span>
+                <span class="kpi-title">Maior nível do modelo</span>
                 <span class="kpi-value">${Math.round(maxLevel)} <span>cm</span></span>
             </button>
             <button type="button" class="kpi-card" style="border-left-color: #f59e0b;text-align:left" onclick="window.sppmNavigate('view-alertas')">
@@ -383,12 +389,14 @@ function renderDashboard(options = {}) {
 
     renderSidebarStatus(stations, op, al, inT);
     renderStationCards(stations);
+    renderClimatePanel(stations);
+    renderOpsTicker(stations, op, al, inT);
     renderRecentLogs(logs);
     renderSimStatus(stations);
     if (!options.fromTick) { populateLogStationFilter(stations); renderLogs(); }
     else if (options.statusChanged) renderLogs();
 
-    const signature = stations.map(st => `${st.id}:${simState(st).status}:${simState(st).gate}`).join('|');
+    const signature = stations.map(st => `${st.id}:${simState(st).status}:${simState(st).gate}:${getWeather(st)?.updatedAt?.getTime?.() || ''}`).join('|');
     if (!options.fromTick || signature !== sim.lastMarkerSignature) {
         sim.lastMarkerSignature = signature;
         renderMap(stations);
@@ -436,7 +444,10 @@ function renderStationCards(stations) {
             const set = (field, value) => { const el = card.querySelector(`[data-field="${field}"]`); if (el) el.textContent = value; };
             set('status', state.status); set('level', Math.round(state.level)); set('trend', trendLabel(state.trend));
             set('gate', state.gate); set('battery', `${Math.round(state.battery)}%`);
-            set('signal', `${state.signal} dBm`); set('rain', weather ? `${Number(weather.precip).toFixed(1)} mm` : '—');
+            set('signal', `${state.signal} dBm`);
+            set('temp', weather?.temp != null ? `${weather.temp.toFixed(0)}°C` : '—');
+            set('windmini', weather?.wind != null ? `${weather.wind.toFixed(0)} km/h ${weather.windCardinal || ''}` : '—');
+            set('rain24', weather ? `${Number(weather.rain24h || 0).toFixed(1)} mm` : '—');
             set('updated', state.updatedAt.toLocaleTimeString('pt-BR'));
             const pill = card.querySelector('.status-pill');
             if (pill) pill.className = `status-pill ${state.status.toLowerCase()}`;
@@ -448,16 +459,17 @@ function renderStationCards(stations) {
             const state = simState(st); const weather = getWeather(st);
             return `<button type="button" class="station-card status-${state.status.toLowerCase()}${String(st.id) === String(sim.selectedId) ? ' selected' : ''}" data-station-card="${esc(st.id)}" onclick="window.selectStation('${esc(String(st.id).replace(/'/g, "\\'"))}')">
                 <span class="station-card-head"><span><span class="station-name">${esc(st.name)}</span><span class="station-region" style="display:block">${esc(st.region || 'Região não informada')}</span></span><span class="status-pill ${state.status.toLowerCase()}" data-field="status">${esc(state.status)}</span></span>
-                <span class="level-row"><span class="level-value" data-field="level">${Math.round(state.level)}</span><span class="level-unit">cm simulados</span><span class="trend" data-field="trend">${trendLabel(state.trend)}</span></span>
+                <span class="level-row"><span class="level-value" data-field="level">${Math.round(state.level)}</span><span class="level-unit">cm · modelo</span><span class="trend" data-field="trend">${trendLabel(state.trend)}</span></span>
                 <span class="level-meter" style="display:block"><span class="level-fill" style="display:block;width:${Math.min(100, (state.level / MAX_LEVEL_CM) * 100)}%"></span></span>
                 <span class="level-scale"><span>0</span><span>alerta ${ALERT_LEVEL_CM} cm</span><span>bloqueio ${BLOCK_LEVEL_CM} cm</span></span>
                 <span class="station-meta">
                     <span>Cancela<br><strong data-field="gate">${esc(state.gate)}</strong></span>
                     <span>Bateria<br><strong data-field="battery">${Math.round(state.battery)}%</strong></span>
                     <span>Sinal<br><strong data-field="signal">${state.signal} dBm</strong></span>
-                    <span>Chuva Open-Meteo<br><strong data-field="rain">${weather ? `${Number(weather.precip).toFixed(1)} mm` : '—'}</strong></span>
+                    <span>Clima real<br><strong data-field="temp">${weather?.temp != null ? `${weather.temp.toFixed(0)}°C` : '—'}</strong></span>
+                    <span>Vento<br><strong data-field="windmini">${weather?.wind != null ? `${weather.wind.toFixed(0)} km/h ${esc(weather.windCardinal || '')}` : '—'}</strong></span>
+                    <span>Chuva prev. 24h<br><strong data-field="rain24">${weather ? `${Number(weather.rain24h || 0).toFixed(1)} mm` : '—'}</strong></span>
                     <span>Atualizado<br><strong data-field="updated">${state.updatedAt.toLocaleTimeString('pt-BR')}</strong></span>
-                    <span>Origem<br><strong>Simulação</strong></span>
                 </span>
             </button>`;
         }).join('');
@@ -467,7 +479,12 @@ function renderStationCards(stations) {
 window.selectStation = function(id) {
     sim.selectedId = String(id);
     sim.levelHistory = [];
+    climateSignature = '';
     renderDashboard();
+    const st = getScopedStations().find(s => String(s.id) === String(id));
+    if (st && window.mapInstance && Number.isFinite(Number(st.lat))) {
+        window.mapInstance.flyTo([Number(st.lat), Number(st.lon)], Math.max(window.mapInstance.getZoom(), 8), { duration: 0.8 });
+    }
 };
 function renderStationDetail(stations) {
     const detail = document.getElementById('station-detail');
@@ -476,11 +493,118 @@ function renderStationDetail(stations) {
     if (!st) { detail.textContent = ''; return; }
     const state = simState(st); const weather = getWeather(st);
     const action = state.status === 'Interditado'
-        ? 'Travessia bloqueada na simulação; aguardar recuo abaixo da faixa segura para reabertura.'
+        ? 'Travessia bloqueada pelo modelo operacional; aguardar recuo abaixo da faixa segura para reabertura.'
         : state.status === 'Alerta'
             ? 'Equipe deve acompanhar a subida; o bloqueio automático ocorrerá ao atingir o limiar de interdição.'
-            : 'Travessia liberada na simulação, com monitoramento contínuo.';
-    detail.innerHTML = `<strong>${esc(st.name)}</strong> — ${esc(state.status)} · nível simulado de <strong>${Math.round(state.level)} cm</strong> (${trendLabel(state.trend)}), cancela <strong>${esc(state.gate.toLowerCase())}</strong>, bateria ${Math.round(state.battery)}%, sinal ${state.signal} dBm${weather ? `, chuva de apoio Open-Meteo ${Number(weather.precip).toFixed(1)} mm` : ''}. ${esc(action)} <button type="button" class="btn btn-outline" style="display:inline-flex;padding:5px 10px;margin-left:8px" onclick="window.openAICamera('${esc(String(st.id).replace(/'/g, "\\'"))}')">Ver câmera ilustrativa</button>`;
+            : 'Travessia liberada, com monitoramento contínuo das condições do ponto.';
+    const risk = operationalRisk(weather, state.level);
+    detail.innerHTML = `<strong>${esc(st.name)}</strong> — ${esc(state.status)} · nível do modelo de <strong>${Math.round(state.level)} cm</strong> (${trendLabel(state.trend)}), cancela <strong>${esc(state.gate.toLowerCase())}</strong>, bateria ${Math.round(state.battery)}%, sinal ${state.signal} dBm${weather ? ` · clima real: ${esc(weather.condition || '')}, ${weather.temp?.toFixed(0) ?? '—'}°C, chuva ${Number(weather.precip).toFixed(1)} mm, vento ${weather.wind?.toFixed(0) ?? '—'} km/h ${esc(weather.windCardinal || '')}` : ''} · índice de risco calculado <strong>${risk.score}/100 (${esc(risk.label)})</strong>. ${esc(action)} <span class="detail-actions"><button type="button" class="btn btn-outline" onclick="window.openWindyRadar()"><i class="ph ph-radar"></i> Radar Windy</button><button type="button" class="btn btn-outline" onclick="window.openAICamera('${esc(String(st.id).replace(/'/g, "\\'"))}')">Câmera ilustrativa</button></span>`;
+}
+
+
+// ====================================================
+// CENTRO CLIMÁTICO (clima real Open-Meteo) + ÍNDICE DE RISCO
+// ====================================================
+const fmt1 = v => (v === null || v === undefined || !Number.isFinite(Number(v)) ? '—' : Number(v).toFixed(1));
+const fmt0 = v => (v === null || v === undefined || !Number.isFinite(Number(v)) ? '—' : Math.round(Number(v)));
+
+// Índice transparente 0–100: chuva prevista 24h (35) + probabilidade (15)
+// + rajadas previstas (20) + nível do modelo operacional (30).
+// É um índice calculado para decisão, não uma medição de campo.
+function operationalRisk(weather, levelCm) {
+    const rain = Math.min(35, ((weather?.rain24h || 0) / 50) * 35);
+    const prob = Math.min(15, ((weather?.probMax || 0) / 100) * 15);
+    const gust = Math.min(20, ((weather?.gustMax || weather?.gust || 0) / 80) * 20);
+    const level = Math.min(30, ((levelCm || 0) / BLOCK_LEVEL_CM) * 30);
+    const score = Math.round(rain + prob + gust + level);
+    const label = score >= 75 ? 'Crítico' : score >= 50 ? 'Alto' : score >= 25 ? 'Moderado' : 'Baixo';
+    return { score, label };
+}
+
+let climateSignature = '';
+function renderClimatePanel(stations) {
+    const content = document.getElementById('climate-content');
+    if (!content) return;
+    const st = stations.find(s => String(s.id) === String(sim.selectedId)) || pilotStation(stations);
+    const title = document.getElementById('climate-station');
+    if (title) title.textContent = st ? st.name : 'ponto monitorado';
+    if (!st) { content.innerHTML = '<div class="empty-state">Nenhum ponto monitorado no seu escopo.</div>'; return; }
+    const state = simState(st);
+    const w = getWeather(st);
+    const risk = operationalRisk(w, state.level);
+    const signature = [st.id, w?.updatedAt?.getTime?.() || 'sem-clima', w?.saveState || '',
+        Math.round(state.level / 5), risk.score].join(':');
+    if (signature === climateSignature) return;
+    climateSignature = signature;
+
+    if (!w) {
+        content.innerHTML = `<div class="empty-state">Buscando clima real de <strong>${esc(st.name)}</strong>… Se demorar, use “Atualizar clima”.</div>`;
+        return;
+    }
+    const hourly = (w.hourly || []).slice(0, 12);
+    const maxPrecip = Math.max(1, ...hourly.map(h => h.precip || 0));
+    const bars = hourly.map(h => `
+        <div class="hour-bar" title="${esc(h.label)} · chuva ${fmt1(h.precip)} mm · probabilidade ${fmt0(h.prob)}% · ${fmt0(h.temp)}°C · rajadas ${fmt0(h.gust)} km/h">
+            <span class="hour-prob">${h.prob != null ? `${Math.round(h.prob)}%` : ''}</span>
+            <span class="hour-fill" style="height:${Math.max(4, ((h.precip || 0) / maxPrecip) * 100)}%"></span>
+            <span class="hour-label">${esc(h.label)}</span>
+            <span class="hour-temp">${fmt0(h.temp)}°</span>
+        </div>`).join('');
+    const savedText = w.saveState === 'salvo' && w.savedAt
+        ? `Histórico climático salvo às ${w.savedAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · janela de 15 min`
+        : w.saveState === 'falha ao salvar'
+            ? 'Clima atualizado; histórico aguardando nova tentativa de salvamento'
+            : 'Clima atualizado; histórico sendo registrado';
+    const updatedText = w.updatedAt ? w.updatedAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—';
+
+    content.innerHTML = `
+    <div class="climate-grid">
+        <div class="climate-now">
+            <i class="ph ${esc(w.icon || 'ph-cloud-sun')} climate-icon" aria-hidden="true"></i>
+            <div>
+                <div class="climate-temp">${fmt0(w.temp)}°C</div>
+                <div class="climate-condition">${esc(w.condition || 'Condição variável')}</div>
+                <div class="climate-feels">Sensação ${fmt0(w.feels)}°C · atualizado às ${updatedText}</div>
+            </div>
+            <div class="risk-box risk-${risk.score >= 75 ? 'critico' : risk.score >= 50 ? 'alto' : risk.score >= 25 ? 'moderado' : 'baixo'}">
+                <span class="risk-score">${risk.score}</span>
+                <span class="risk-label">Índice de risco<br><strong>${esc(risk.label)}</strong></span>
+                <span class="risk-meter"><span style="width:${risk.score}%"></span></span>
+            </div>
+        </div>
+        <div class="climate-metrics">
+            <div class="climate-metric"><i class="ph ph-drop"></i><span>Umidade<strong>${fmt0(w.hum)}%</strong></span></div>
+            <div class="climate-metric"><i class="ph ph-wind"></i><span>Vento<strong>${fmt0(w.wind)} km/h ${esc(w.windCardinal || '')}</strong></span></div>
+            <div class="climate-metric"><i class="ph ph-tornado"></i><span>Rajadas<strong>${fmt0(w.gust)} km/h</strong></span></div>
+            <div class="climate-metric"><i class="ph ph-gauge"></i><span>Pressão<strong>${fmt0(w.pressure)} hPa</strong></span></div>
+            <div class="climate-metric"><i class="ph ph-cloud"></i><span>Nuvens<strong>${fmt0(w.cloud)}%</strong></span></div>
+            <div class="climate-metric"><i class="ph ph-cloud-rain"></i><span>Chuva agora<strong>${fmt1(w.precip)} mm</strong></span></div>
+            <div class="climate-metric highlight"><i class="ph ph-cloud-rain"></i><span>Prevista 6h / 24h<strong>${fmt1(w.rain6h)} / ${fmt1(w.rain24h)} mm</strong></span></div>
+            <div class="climate-metric highlight"><i class="ph ph-percent"></i><span>Prob. máx. de chuva<strong>${fmt0(w.probMax)}%</strong></span></div>
+        </div>
+        <div class="climate-forecast">
+            <div class="climate-forecast-head"><span>Próximas 12 horas — chuva prevista e probabilidade</span><span>Rajada máx. prevista ${fmt0(w.gustMax)} km/h</span></div>
+            <div class="hour-bars">${bars || '<span class="empty-state">Previsão horária indisponível.</span>'}</div>
+        </div>
+    </div>
+    <p class="source-note">${esc(savedText)} · Clima: Open-Meteo em tempo real · Nível e cancela: modelo operacional de simulação · Índice de risco calculado (chuva prevista + probabilidade + rajadas + nível do modelo), não é medição de campo.</p>`;
+}
+
+function renderOpsTicker(stations, op, al, inT) {
+    const track = document.getElementById('ops-ticker-track');
+    if (!track) return;
+    const selected = stations.find(s => String(s.id) === String(sim.selectedId)) || pilotStation(stations);
+    const w = selected ? getWeather(selected) : null;
+    const items = [
+        `Centro de Comando e Monitoramento`,
+        `${stations.length} pontos monitorados · ${op} seguros · ${al} em alerta · ${inT} interditados`,
+        selected ? `${selected.name}: nível do modelo ${Math.round(simState(selected).level)} cm · cancela ${simState(selected).gate.toLowerCase()}` : '',
+        w ? `Clima real: ${w.condition}, ${fmt0(w.temp)}°C, vento ${fmt0(w.wind)} km/h ${w.windCardinal || ''}, chuva prevista 24h ${fmt1(w.rain24h)} mm` : 'Clima real sendo atualizado',
+        `Cenário de operação: ${SCENARIO_LABELS[sim.scenario]}`,
+        `Histórico climático registrado a cada 15 min`
+    ].filter(Boolean);
+    const html = items.map(i => `<span>${esc(i)}</span>`).join('<span class="ticker-dot">●</span>');
+    track.innerHTML = `<div class="ticker-seq">${html}</div><div class="ticker-seq" aria-hidden="true">${html}</div>`;
 }
 
 function renderRecentLogs(logs) {
@@ -540,7 +664,7 @@ function renderMap(stations) {
             onAdd: function () {
                 const btn = L.DomUtil.create('button', 'btn btn-primary');
                 btn.type = 'button';
-                btn.innerHTML = '<i class="ph ph-cloud-rain" style="font-size: 1.2rem;"></i> Radar de chuva (Windy)';
+                btn.innerHTML = '<i class="ph ph-radar" style="font-size: 1.2rem;"></i> Radar Windy';
                 btn.style.marginTop = '60px'; btn.style.marginLeft = '10px';
                 btn.onclick = (e) => { e.stopPropagation(); window.openWindyRadar(); };
                 return btn;
@@ -566,6 +690,18 @@ function renderFullscreenMap() {
         const darkMap = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap &copy; CARTO' });
         mapInstanceFS = L.map('map-fullscreen-container', { center: [-5.2, -39.3], zoom: 8, layers: [satMap] });
         L.control.layers({ 'Satélite': satMap, 'Mapa': darkMap }).addTo(mapInstanceFS);
+        const WindyFS = L.Control.extend({
+            options: { position: 'topleft' },
+            onAdd: function () {
+                const btn = L.DomUtil.create('button', 'btn btn-windy');
+                btn.type = 'button';
+                btn.innerHTML = '<i class="ph ph-radar" style="font-size:1.2rem"></i> Radar Windy';
+                btn.style.marginTop = '60px'; btn.style.marginLeft = '10px';
+                btn.onclick = (e) => { e.stopPropagation(); window.openWindyRadar(); };
+                return btn;
+            }
+        });
+        mapInstanceFS.addControl(new WindyFS());
     }
     populateMapData(mapInstanceFS, getScopedStations());
     setTimeout(() => mapInstanceFS.invalidateSize(), 250);
@@ -573,7 +709,7 @@ function renderFullscreenMap() {
 
 function populateMapData(mapObj, stations) {
     ensureSimStates(stations);
-    mapObj.eachLayer((layer) => { if (layer instanceof L.Marker) mapObj.removeLayer(layer); });
+    mapObj.eachLayer((layer) => { if (layer instanceof L.Marker || layer instanceof L.Circle) mapObj.removeLayer(layer); });
     const bounds = [];
     stations.forEach(st => {
         const lat = Number(st.lat), lon = Number(st.lon);
@@ -584,15 +720,23 @@ function populateMapData(mapObj, stations) {
         const cssClass = state.status === 'Interditado' ? 'marker-critical' : state.status === 'Alerta' ? 'marker-alert' : 'marker-normal';
         const icon = L.divIcon({ className: 'custom-div-icon', html: `<div class="${cssClass}" style="background-color:${color};width:20px;height:20px;border-radius:50%"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] });
         const weather = getWeather(st);
-        const popup = `<div style="text-align:center;color:#111;font-family:Inter,sans-serif;min-width:210px">
-            <b style="font-size:1.05rem">${esc(st.name)}</b><br><small>${esc(st.region || '')} · demonstração</small>
+        const risk = operationalRisk(weather, state.level);
+        const popup = `<div style="text-align:center;color:#111;font-family:Inter,sans-serif;min-width:230px">
+            <b style="font-size:1.05rem">${esc(st.name)}</b><br><small>${esc(st.region || '')}</small>
             <div style="margin:10px 0;padding:8px;background:#f8f9fa;border-radius:6px;border:1px solid #ddd">
-                <strong style="color:${color};text-transform:uppercase">${esc(state.status)}</strong><br>
-                Nível simulado: <b>${Math.round(state.level)} cm</b> · Cancela: <b>${esc(state.gate)}</b><br>
-                Bateria ${Math.round(state.battery)}% · Sinal ${state.signal} dBm${weather ? `<br>Chuva Open-Meteo: ${Number(weather.precip).toFixed(1)} mm` : ''}
+                <strong style="color:${color};text-transform:uppercase">${esc(state.status)}</strong> · risco calculado <b>${risk.score}/100</b><br>
+                Nível do modelo: <b>${Math.round(state.level)} cm</b> · Cancela: <b>${esc(state.gate)}</b><br>
+                Bateria ${Math.round(state.battery)}% · Sinal ${state.signal} dBm
+                ${weather ? `<br><b>Clima real:</b> ${esc(weather.condition || '')}, ${fmt0(weather.temp)}°C<br>Chuva ${fmt1(weather.precip)} mm · prev. 24h ${fmt1(weather.rain24h)} mm (${fmt0(weather.probMax)}%)<br>Vento ${fmt0(weather.wind)} km/h ${esc(weather.windCardinal || '')} · rajadas ${fmt0(weather.gust)} km/h` : ''}
             </div>
-            <button onclick="window.openAICamera('${esc(String(st.id).replace(/'/g, "\\'"))}')" style="background:#02050a;color:#22c55e;border:1px solid #22c55e;padding:8px 12px;border-radius:6px;cursor:pointer;width:100%;font-weight:800">CÂMERA ILUSTRATIVA (SIMULAÇÃO)</button>
+            <button onclick="window.selectStation('${esc(String(st.id).replace(/'/g, "\\'"))}');window.openWindyRadar()" style="background:#f5a623;color:#1a1000;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;width:100%;font-weight:800;margin-bottom:6px">RADAR WINDY NESTE PONTO</button>
+            <button onclick="window.openAICamera('${esc(String(st.id).replace(/'/g, "\\'"))}')" style="background:#02050a;color:#7dd3fc;border:1px solid #249bff;padding:8px 12px;border-radius:6px;cursor:pointer;width:100%;font-weight:800">CÂMERA ILUSTRATIVA</button>
         </div>`;
+        // Raio de influência operacional: cresce com o nível do modelo.
+        L.circle([lat, lon], {
+            radius: 5000 + state.level * 140, color, weight: 1.5,
+            fillColor: color, fillOpacity: state.status === 'Normal' ? 0.07 : 0.16
+        }).addTo(mapObj);
         L.marker([lat, lon], { icon }).addTo(mapObj).bindPopup(popup);
     });
     if (bounds.length && !mapObj._sppmFitted) { mapObj.fitBounds(bounds, { padding: [35, 35] }); mapObj._sppmFitted = true; }
@@ -607,41 +751,53 @@ window.openAICamera = function(stationId) {
     modal.innerHTML = `
         <div class="modal-content" style="max-width:800px;padding:20px;background:#02050a;border:1px solid var(--theme-color)">
             <div class="modal-header">
-                <h3 class="modal-title" style="color:var(--theme-color)"><i class="ph ph-video-camera"></i> Câmera da passagem — simulação ilustrativa</h3>
+                <h3 class="modal-title" style="color:var(--theme-color)"><i class="ph ph-video-camera"></i> Câmera da passagem — ilustrativa</h3>
                 <i class="ph ph-x close-modal" onclick="document.getElementById('ai-modal-dynamic').classList.remove('active')" style="cursor:pointer;color:white"></i>
             </div>
-            <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:12px">Ainda não há câmera instalada nesta demonstração. A imagem abaixo apenas ilustra como a visualização será apresentada ao operador.</p>
+            <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:12px">Imagem ilustrativa da visualização do operador; ainda não há câmera instalada neste ponto.</p>
             <div style="position:relative;width:100%;height:400px;background:#000 url('https://images.unsplash.com/photo-1444312645910-fea9736d71f9?auto=format&fit=crop&w=1000&q=80') center/cover;border-radius:8px;overflow:hidden">
-                <div style="position:absolute;top:10px;left:10px;background:rgba(0,0,0,.85);padding:6px 10px;border-radius:4px;font-size:.75rem;color:#fbbf24;font-family:monospace;border:1px solid rgba(245,158,11,.6)">SIMULAÇÃO ILUSTRATIVA — SEM CÂMERA INSTALADA</div>
+                <div style="position:absolute;top:10px;left:10px;background:rgba(0,0,0,.85);padding:6px 10px;border-radius:4px;font-size:.75rem;color:#fbbf24;font-family:monospace;border:1px solid rgba(245,158,11,.6)">ILUSTRATIVA — SEM CÂMERA INSTALADA</div>
                 <div style="position:absolute;top:28%;left:18%;width:56%;height:44%;border:2px dashed var(--theme-color);background:rgba(36,155,255,.08)">
                     <span style="position:absolute;top:-24px;left:-2px;background:var(--theme-color);color:#000;font-size:.72rem;padding:4px 8px;font-weight:800;text-transform:uppercase">Área da passagem (ilustração)</span>
                 </div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px">
                 <div style="background:var(--bg-main);padding:14px;border-radius:8px;border:1px solid var(--border-color)"><p style="font-size:.7rem;color:var(--text-muted)">Estação</p><strong>${esc(st?.name || '—')}</strong></div>
-                <div style="background:var(--bg-main);padding:14px;border-radius:8px;border:1px solid var(--border-color)"><p style="font-size:.7rem;color:var(--text-muted)">Status simulado</p><strong>${esc(state?.status || '—')} · ${state ? Math.round(state.level) : '—'} cm</strong></div>
-                <div style="background:var(--bg-main);padding:14px;border-radius:8px;border:1px solid var(--border-color)"><p style="font-size:.7rem;color:var(--text-muted)">Cancela simulada</p><strong>${esc(state?.gate || '—')}</strong></div>
+                <div style="background:var(--bg-main);padding:14px;border-radius:8px;border:1px solid var(--border-color)"><p style="font-size:.7rem;color:var(--text-muted)">Status do modelo</p><strong>${esc(state?.status || '—')} · ${state ? Math.round(state.level) : '—'} cm</strong></div>
+                <div style="background:var(--bg-main);padding:14px;border-radius:8px;border:1px solid var(--border-color)"><p style="font-size:.7rem;color:var(--text-muted)">Cancela (modelo)</p><strong>${esc(state?.gate || '—')}</strong></div>
             </div>
         </div>`;
     modal.classList.add('active');
 };
 
-window.openWindyRadar = function() {
+const WINDY_LAYERS = {
+    rain: 'Chuva', wind: 'Vento', temp: 'Temperatura', clouds: 'Nuvens'
+};
+let windyLayer = 'rain';
+window.openWindyRadar = function(layer) {
+    if (layer && WINDY_LAYERS[layer]) windyLayer = layer;
+    const stations = getScopedStations();
+    ensureSimStates(stations);
+    const st = stations.find(s => String(s.id) === String(sim.selectedId)) || pilotStation(stations);
+    const lat = Number.isFinite(Number(st?.lat)) ? Number(st.lat) : -5.2;
+    const lon = Number.isFinite(Number(st?.lon)) ? Number(st.lon) : -39.3;
+    const zoom = st ? 8 : 6;
     let modal = document.getElementById('windy-modal');
-    if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'windy-modal';
-        modal.className = 'modal-overlay';
-        modal.innerHTML = `
-            <div class="modal-content" style="max-width:90vw;height:85vh;padding:15px;display:flex;flex-direction:column;background:#02050a;border:1px solid var(--theme-color)">
-                <div class="modal-header" style="margin-bottom:10px">
-                    <h3 class="modal-title" style="color:var(--theme-color)"><i class="ph ph-radar"></i> Radar de chuva (apoio meteorológico)</h3>
-                    <i class="ph ph-x close-modal" onclick="document.getElementById('windy-modal').classList.remove('active')" style="cursor:pointer;color:white"></i>
-                </div>
-                <iframe title="Radar de chuva Windy" width="100%" height="100%" src="https://embed.windy.com/embed2.html?lat=-5.2&lon=-39.3&zoom=6&level=surface&overlay=rain&menu=&message=&marker=&calendar=&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1" frameborder="0" style="border-radius:8px;border:1px solid var(--theme-color)"></iframe>
-            </div>`;
-        document.body.appendChild(modal);
-    }
+    if (!modal) { modal = document.createElement('div'); modal.id = 'windy-modal'; modal.className = 'modal-overlay'; document.body.appendChild(modal); }
+    const src = `https://embed.windy.com/embed2.html?lat=${lat}&lon=${lon}&detailLat=${lat}&detailLon=${lon}&zoom=${zoom}&level=surface&overlay=${windyLayer}&menu=&message=&marker=true&calendar=&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1`;
+    modal.innerHTML = `
+        <div class="modal-content windy-modal-content">
+            <div class="modal-header" style="margin-bottom:10px">
+                <h3 class="modal-title" style="color:var(--theme-color)"><i class="ph ph-radar"></i> Radar Windy${st ? ` · ${esc(st.name)}` : ' · Ceará'}</h3>
+                <i class="ph ph-x close-modal" onclick="document.getElementById('windy-modal').classList.remove('active')" style="cursor:pointer;color:white"></i>
+            </div>
+            <div class="windy-layers" role="group" aria-label="Camadas do Windy">
+                ${Object.entries(WINDY_LAYERS).map(([key, label]) =>
+                    `<button type="button" class="btn ${key === windyLayer ? 'btn-windy' : 'btn-outline'}" onclick="window.openWindyRadar('${key}')">${label}</button>`).join('')}
+            </div>
+            <iframe title="Radar Windy — ${esc(WINDY_LAYERS[windyLayer])}" width="100%" height="100%" src="${src}" frameborder="0" class="windy-frame"></iframe>
+            <p class="source-note">Camada de ${esc(WINDY_LAYERS[windyLayer].toLowerCase())} do Windy centrada no ponto selecionado. Clima: Open-Meteo em tempo real · Nível e cancela: modelo operacional de simulação.</p>
+        </div>`;
     modal.classList.add('active');
 };
 
@@ -668,7 +824,7 @@ function renderCharts(stations, logs, op, al, inT) {
     upsertChart('evolucao', 'evolucaoChart', {
         type: 'line',
         data: { labels, datasets: [
-            { label: `Nível simulado — ${selected?.name || 'estação'} (cm)`, data: history.map(h => h.level), borderColor: '#22c55e', backgroundColor: 'rgba(36,155,255,.14)', fill: true, tension: .35, borderWidth: 3, pointRadius: 0 },
+            { label: `Nível do modelo — ${selected?.name || 'estação'} (cm)`, data: history.map(h => h.level), borderColor: '#22c55e', backgroundColor: 'rgba(36,155,255,.14)', fill: true, tension: .35, borderWidth: 3, pointRadius: 0 },
             { label: 'Alerta (50 cm)', data: history.map(() => ALERT_LEVEL_CM), borderColor: '#f59e0b', borderDash: [6, 5], borderWidth: 1.5, pointRadius: 0 },
             { label: 'Bloqueio (90 cm)', data: history.map(() => BLOCK_LEVEL_CM), borderColor: '#ff3366', borderDash: [6, 5], borderWidth: 1.5, pointRadius: 0 }
         ] },
@@ -893,7 +1049,7 @@ function setupModals() {
 
                     await setDB(DB.STAS, stations); 
                     await syncAPI(); 
-                    alert("Estação salva. Ela entra na simulação de demonstração; o clima de apoio foi atualizado.");
+                    alert("Estação salva. Ela já entra no monitoramento e o clima real do ponto foi atualizado.");
                     closeModal();
                 } catch (err) {
                     alert("Falha ao salvar estação. O banco de dados recusou a conexão.");
