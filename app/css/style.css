@@ -113,3 +113,96 @@ tr:hover td { background: rgba(255,255,255,0.03); }
 
 .admin-only { display: none; } 
 #loading-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: var(--bg-main); z-index: 10000; display:flex; flex-direction:column; justify-content:center; align-items:center; color: var(--color-green); transition: opacity 0.5s;}
+
+/* ===== MVP demonstração / operador-first ===== */
+.demo-banner{margin:0 auto 20px;max-width:340px;padding:8px 12px;border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.12);color:#fbbf24;border-radius:999px;font-size:.78rem;font-weight:700}
+.demo-chip{padding:6px 10px;border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.12);color:#fbbf24;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.sim-panel{margin-bottom:16px;border-color:rgba(245,158,11,.45)}
+.sim-panel-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.sim-note{color:var(--text-muted);font-size:.82rem;line-height:1.5;max-width:820px;margin-top:6px}
+.sim-note strong{color:#fbbf24}
+.sim-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.sim-scenario.active{background:var(--color-green);color:#000;border-color:var(--color-green);font-weight:800}
+.sim-status{margin-top:12px;color:var(--text-muted);font-size:.82rem}
+.sim-status strong{color:var(--text-white)}
+.stations-panel{margin-bottom:16px}
+.panel-subtitle{color:var(--text-muted);font-size:.75rem}
+.station-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.station-card{text-align:left;background:rgba(0,0,0,.38);border:1px solid var(--border-color);border-left:4px solid var(--color-green);border-radius:10px;padding:14px;color:var(--text-white);cursor:pointer;transition:var(--transition-smooth);width:100%}
+.station-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.28)}
+.station-card.selected{outline:2px solid var(--color-green);outline-offset:1px}
+.station-card.status-alerta{border-left-color:var(--color-yellow)}
+.station-card.status-interditado{border-left-color:var(--color-red)}
+.station-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.station-name{font-weight:800;font-size:.92rem;line-height:1.25}
+.station-region{color:var(--text-muted);font-size:.72rem;margin-top:2px}
+.status-pill{font-size:.65rem;font-weight:900;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:rgba(0,230,118,.14);color:var(--color-green);white-space:nowrap}
+.status-pill.alerta{background:rgba(245,158,11,.16);color:#fbbf24}
+.status-pill.interditado{background:rgba(255,51,102,.16);color:#fb7185}
+.level-row{display:flex;align-items:baseline;gap:6px;margin:12px 0 6px}
+.level-value{font-size:1.7rem;font-weight:900;line-height:1}
+.level-unit,.trend{color:var(--text-muted);font-size:.75rem}
+.level-meter{height:9px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+.level-fill{height:100%;background:var(--color-green);border-radius:999px;transition:width .6s ease,background .3s ease}
+.status-alerta .level-fill{background:var(--color-yellow)}
+.status-interditado .level-fill{background:var(--color-red)}
+.level-scale{display:flex;justify-content:space-between;color:var(--text-muted);font-size:.62rem;margin-top:4px}
+.station-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:12px;font-size:.74rem;color:var(--text-muted)}
+.station-meta strong{color:var(--text-white);font-weight:700}
+.station-detail{margin-top:14px;padding:14px;border:1px dashed rgba(0,230,118,.45);border-radius:10px;background:rgba(0,230,118,.05);font-size:.86rem;line-height:1.55;color:var(--text-muted)}
+.station-detail strong{color:var(--text-white)}
+.alert-list{display:flex;flex-direction:column;gap:0;overflow-y:auto}
+.alert-item small{color:var(--text-muted);display:block;margin-top:2px;line-height:1.4}
+.empty-state{color:var(--text-muted);font-size:.84rem;padding:18px;text-align:center}
+.form-note{color:var(--text-muted);font-size:.78rem;line-height:1.5;margin:4px 0 16px}
+#map-fullscreen-container{width:100%;height:calc(100vh - 70px);min-height:420px;z-index:1}
+body.light-mode .station-card{background:#fff;color:#0f172a}
+body.light-mode .station-meta strong,body.light-mode .station-detail strong,body.light-mode .sim-status strong{color:#0f172a}
+@media (max-width:900px){.demo-chip{display:none}.topbar{padding:0 16px}.view-section{padding:16px}}
+@media (max-width:768px){
+  .sidebar{position:fixed;left:-100%;top:0;height:100vh;z-index:9999;transition:left .3s ease;box-shadow:5px 0 15px rgba(0,0,0,.8);width:260px}
+  .sidebar.open{left:0}.main-content{margin-left:0!important;width:100%}
+  .grid-layout{display:flex!important;flex-direction:column;gap:15px}
+  .card-map{min-height:350px}#map-container{min-height:350px}
+  #map-fullscreen-container{height:calc(100vh - 70px)!important;min-height:350px}
+  .station-cards{grid-template-columns:1fr}
+  .sim-controls .btn{flex:1 1 42%}
+  .toolbar{align-items:stretch}
+}
+
+.kpi-card{font:inherit}.kpi-title{display:block}.station-card{font:inherit}
+
+/* ===== Padrão visual de referência: Centro de Comando SPPM =====
+   Azul-marinho profundo, azul/ciano de destaque, âmbar da marca,
+   verde/amarelo/vermelho apenas para status operacional. */
+:root{
+  --bg-main:#04101f; --bg-panel:rgba(8,28,48,.88); --border-color:#173a5c;
+  --text-muted:#8fb0cc; --color-green:#22c55e; --color-yellow:#f5b301;
+  --color-red:#ef4444; --color-blue:#249bff; --color-amber:#f5a623;
+  --sidebar-width:232px;
+}
+body{background:radial-gradient(1100px 600px at 85% -10%,rgba(36,155,255,.16),transparent 60%),radial-gradient(800px 500px at -10% 110%,rgba(245,166,35,.08),transparent 55%),var(--bg-main)}
+.sidebar{background:linear-gradient(180deg,#06182c,#04101f);border-right:1px solid var(--border-color)}
+.topbar{background:rgba(6,24,44,.92);backdrop-filter:blur(10px)}
+.panel{background:linear-gradient(160deg,rgba(10,33,56,.92),rgba(6,22,40,.92));border:1px solid var(--border-color);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.panel-title{color:#e8f3fd;letter-spacing:.06em}
+.nav-item{border-radius:10px;color:#a9c4de}
+.nav-item:hover{background:rgba(36,155,255,.10);color:#fff}
+.nav-item.active{background:linear-gradient(90deg,rgba(36,155,255,.32),rgba(36,155,255,.10));color:#fff;border-left:3px solid var(--color-blue);box-shadow:inset 0 0 0 1px rgba(36,155,255,.35)}
+.btn-primary{background:linear-gradient(135deg,#1e9bff,#0b6fd6);color:#fff;box-shadow:0 8px 22px rgba(30,155,255,.35)}
+.btn-primary:hover{box-shadow:0 10px 28px rgba(30,155,255,.5)}
+.btn-outline{border-color:#24507c;color:#dbeafe;background:rgba(36,155,255,.05)}
+.btn-outline:hover{background:rgba(36,155,255,.14);border-color:#249bff}
+.sim-scenario.active{background:linear-gradient(135deg,#f5a623,#e8890c);color:#1a1000;border-color:#f5a623}
+.card-map{border:1px solid #24507c}
+.map-overlay-title{border-color:#24507c;color:#cfe8ff;background:rgba(4,16,31,.82)}
+.kpi-card{background:linear-gradient(160deg,rgba(13,42,70,.95),rgba(7,26,46,.95))!important;border:1px solid #1d456e!important;border-left:4px solid var(--color-blue)!important;border-radius:12px!important}
+.kpi-value{color:#fff!important}
+.station-card{background:linear-gradient(160deg,rgba(13,42,70,.85),rgba(7,26,46,.85));border-color:#1d456e}
+.station-card.selected{outline-color:var(--color-blue)}
+.form-control{background:rgba(4,16,31,.75);border-color:#24507c}
+.form-control:focus{border-color:var(--color-blue);box-shadow:0 0 0 3px rgba(36,155,255,.18)}
+.modal-content{background:#071a2e;border-color:#24507c}
+.login-panel{background:linear-gradient(165deg,rgba(10,33,56,.94),rgba(5,18,34,.94));border-color:#24507c}
+th{background:rgba(36,155,255,.08);color:#a9c4de}
+.demo-chip{border-color:rgba(245,166,35,.65);background:rgba(245,166,35,.14);color:#ffc95e}
