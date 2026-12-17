@@ -45,7 +45,7 @@ export function initLocalFallback() {
             localStorage.setItem(DB.USRS, JSON.stringify(cached));
         }
     } catch (e) { /* cache inválido é recriado abaixo */ }
-    if(!localStorage.getItem(DB.USRS)) localStorage.setItem(DB.USRS, JSON.stringify([{ id:1, email: 'emanu.spb@gmail.com', role: 'Admin', name: 'Comando Central', allowedStations: 'all' }]));
+    if(!localStorage.getItem(DB.USRS)) localStorage.setItem(DB.USRS, JSON.stringify([]));
 
     if(!localStorage.getItem(DB.STAS)) localStorage.setItem(DB.STAS, JSON.stringify(defaultStations));
     if(!localStorage.getItem(DB.LOGS)) localStorage.setItem(DB.LOGS, JSON.stringify([]));
@@ -65,7 +65,14 @@ export const getDB = (key) => {
  * (permissão negada, offline, etc.) o chamador FICA SABENDO — antes
  * o erro era engolido e o app mentia dizendo "sucesso".
  */
+const stripSecrets = (key, val) => {
+    if (key !== DB.USRS || !Array.isArray(val)) return val;
+    return val.map(u => { if (!u || typeof u !== 'object') return u; const { pass, password, ...safe } = u; return safe; });
+};
+
 export const setDB = (key, val) => {
+    if (!auth.currentUser) return Promise.reject(new Error('Sessão não autenticada. Faça login para salvar.'));
+    val = stripSecrets(key, val);
     localStorage.setItem(key, JSON.stringify(val));
 
     if (!database) return Promise.resolve();
@@ -100,42 +107,57 @@ export const setDB = (key, val) => {
  * dispositivos/abas diferentes. A Promise resolve no primeiro snapshot,
  * então quem chama `await syncCloudToLocal()` continua funcionando igual.
  */
-export function syncCloudToLocal() {
+let cloudListeners = [];
+
+export function stopCloudSync() {
+    cloudListeners.forEach(({ ref, handler }) => ref.off('value', handler));
+    cloudListeners = [];
+}
+
+/**
+ * Sincroniza SOMENTE após login (chamado por auth.js). Com as regras do
+ * Realtime Database exigindo autenticação, nenhum dado é lido antes disso.
+ * Usuários só são baixados/cacheados para administradores.
+ */
+export function syncCloudToLocal({ includeUsers = false } = {}) {
+    if (!database || !auth.currentUser) return Promise.resolve(false);
+    stopCloudSync();
+    if (!includeUsers) localStorage.removeItem(DB.USRS);
+
+    const nodes = [
+        ['stations', DB.STAS], ['logs', DB.LOGS], ['os', DB.OS], ['config', DB.CONF],
+        ...(includeUsers ? [['users', DB.USRS]] : []),
+    ];
+    let pending = nodes.length;
+    let resolved = false;
+
     return new Promise((resolve) => {
-        if (!database) {
-            initLocalFallback();
-            resolve();
-            return;
-        }
-
-        let firstLoad = true;
-
-        database.ref('sppm').on('value', (snap) => {
-            const d = snap.val();
-            if (d) {
-                if (d.users) localStorage.setItem(DB.USRS, JSON.stringify(Array.isArray(d.users) ? d.users : Object.values(d.users)));
-                if (d.stations) localStorage.setItem(DB.STAS, JSON.stringify(Array.isArray(d.stations) ? d.stations : Object.values(d.stations)));
-                if (d.logs) localStorage.setItem(DB.LOGS, JSON.stringify(Array.isArray(d.logs) ? d.logs : Object.values(d.logs)));
-                if (d.config) localStorage.setItem(DB.CONF, JSON.stringify(d.config));
-                if (d.os) localStorage.setItem(DB.OS, JSON.stringify(Array.isArray(d.os) ? d.os : Object.values(d.os)));
-            } else if (firstLoad) {
-                initLocalFallback();
+        const done = () => {
+            if (--pending <= 0 && !resolved) {
+                resolved = true;
+                window.dispatchEvent(new Event('sppm:cloud-synced'));
+                resolve(true);
             }
-
-            // Avisa o resto do app (mapa, tabelas de gestão, etc.) que há dados novos.
-            window.dispatchEvent(new Event('cloudDataUpdated'));
-
-            if (firstLoad) {
-                firstLoad = false;
-                resolve();
-            }
-        }, (err) => {
-            console.warn("Nuvem inacessível, usando cache local.", err);
-            if (firstLoad) {
-                firstLoad = false;
-                initLocalFallback();
-                resolve();
-            }
+        };
+        nodes.forEach(([node, key]) => {
+            const ref = database.ref('sppm/' + node);
+            let first = true;
+            const handler = (snap) => {
+                const d = snap.val();
+                if (d !== null && d !== undefined) {
+                    const value = node === 'config' ? d : (Array.isArray(d) ? d : Object.values(d));
+                    localStorage.setItem(key, JSON.stringify(stripSecrets(key, value)));
+                } else if (first && node === 'stations') {
+                    initLocalFallback();
+                }
+                window.dispatchEvent(new Event('cloudDataUpdated'));
+                if (first) { first = false; done(); }
+            };
+            cloudListeners.push({ ref, handler });
+            ref.on('value', handler, (err) => {
+                console.warn('Sincronização negada/indisponível para', node, err && err.code);
+                if (first) { first = false; done(); }
+            });
         });
     });
 }
