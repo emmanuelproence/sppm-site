@@ -97,7 +97,8 @@ export function applyLoginUI(user) {
 
     const adminElements = document.querySelectorAll('.admin-only');
     adminElements.forEach(el => {
-        el.style.display = isAdmin ? 'flex' : 'none';
+        if (!isAdmin) { el.style.display = 'none'; return; }
+        el.style.display = (el.tagName === 'TD' || el.tagName === 'TH') ? 'table-cell' : 'flex';
     });
     
     // Inicia a interface gráfica e o dashboard do ui.js

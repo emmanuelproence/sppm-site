@@ -37,7 +37,15 @@ const defaultStations = [
 ];
 
 export function initLocalFallback() {
-    if(!localStorage.getItem(DB.USRS)) localStorage.setItem(DB.USRS, JSON.stringify([{ id:1, email: 'emanu.spb@gmail.com', pass: '1234', role: 'Admin', name: 'Comando Central', allowedStations: 'all' }]));
+    // Remove senhas que versões antigas possam ter gravado no cache local.
+    try {
+        const cached = JSON.parse(localStorage.getItem(DB.USRS) || '[]');
+        if (Array.isArray(cached) && cached.some(u => u && 'pass' in u)) {
+            cached.forEach(u => { if (u) delete u.pass; });
+            localStorage.setItem(DB.USRS, JSON.stringify(cached));
+        }
+    } catch (e) { /* cache inválido é recriado abaixo */ }
+    if(!localStorage.getItem(DB.USRS)) localStorage.setItem(DB.USRS, JSON.stringify([{ id:1, email: 'emanu.spb@gmail.com', role: 'Admin', name: 'Comando Central', allowedStations: 'all' }]));
 
     if(!localStorage.getItem(DB.STAS)) localStorage.setItem(DB.STAS, JSON.stringify(defaultStations));
     if(!localStorage.getItem(DB.LOGS)) localStorage.setItem(DB.LOGS, JSON.stringify([]));

@@ -1,69 +1,86 @@
 // js/telemetry.js
-import { DB, getDB, setDB } from './firebase.js';
+// Clima de apoio (Open-Meteo) + escopo de estações + exportação CSV.
+// IMPORTANTE (MVP de demonstração): este módulo NÃO grava logs, NÃO cria
+// ordens de serviço e NÃO representa telemetria de hardware. Nível da água,
+// cancela, bateria e sinal são simulados localmente em ui.js.
+import { DB, getDB } from './firebase.js';
 import { currentUser } from './auth.js';
 
-function getLocalTime() { 
-    const now = new Date(); 
-    return new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0,19).replace('T',' '); 
+const weatherByStation = new Map();
+
+export function getWeather(station) {
+    if (!station) return null;
+    return weatherByStation.get(String(station.id)) || weatherByStation.get(String(station.name)) || null;
 }
 
 export function getScopedStations() {
-    const allStas = getDB(DB.STAS);
-    if(!currentUser || currentUser.role === 'Admin' || currentUser.allowedStations === 'all') return allStas;
-    return allStas.filter(s => currentUser.allowedStations.includes(s.id));
+    const allStas = getDB(DB.STAS).filter(s => s && s.id !== undefined && s.name);
+    if (!currentUser) return allStas;
+    const role = String(currentUser.role || '').toLowerCase();
+    if (role === 'admin' || role === 'cto' || currentUser.allowedStations === 'all') return allStas;
+    const allowed = Array.isArray(currentUser.allowedStations)
+        ? currentUser.allowedStations
+        : Object.values(currentUser.allowedStations || {});
+    // IDs podem ter sido salvos como número ou texto; comparar como texto.
+    const allowedSet = new Set(allowed.map(v => String(v)));
+    return allStas.filter(s => allowedSet.has(String(s.id)));
 }
 
 export async function syncAPI() {
-    const allStas = getDB(DB.STAS); 
-    let logs = getDB(DB.LOGS); 
-    let os = getDB(DB.OS);
-    const currentTime = getLocalTime();
-    
-    for(let st of allStas) {
-        try {
-            const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${st.lat}&longitude=${st.lon}&current=precipitation,temperature_2m,relative_humidity_2m,wind_speed_10m`);
-            if(!res.ok) throw new Error("Offline");
-            const data = (await res.json()).current;
-            
-            let status = "Normal";
-            if(data.precipitation > 0 && data.precipitation < st.quota) status = "Alerta"; 
-            else if(data.precipitation >= st.quota) status = "Interditado";
-            
-            logs.unshift({ id: Date.now()+Math.random(), date: currentTime, station: st.name, status: status, precip: data.precipitation, temp: data.temperature_2m, hum: data.relative_humidity_2m, wind: data.wind_speed_10m });
-            
-            // Simulação de IA/Anomalia
-            if(data.wind_speed_10m > 40 || Math.random() < 0.05) { 
-                if(!os.find(x=>x.station === st.name && x.status === 'Open')) {
-                    os.push({ id: Date.now(), station: st.name, issue: 'Anomalia Física / Descalibração JSN', status: 'Open', date: new Date().toLocaleDateString('pt-BR'), severity: 'warning' }); 
-                }
-            }
-        } catch(e) {
-            if(!os.find(x=>x.station === st.name && x.status === 'Open')) {
-                os.push({ id: Date.now(), station: st.name, issue: 'Queda de Sinal (RTSP/MQTT)', status: 'Open', date: new Date().toLocaleDateString('pt-BR'), severity: 'critical' });
-            }
-        }
-    }
-    
-    // Limita o Data Lake local
-    if(logs.length > 3000) logs.length = 3000;
-    
-    setDB(DB.LOGS, logs); 
-    setDB(DB.OS, os);
-    
-    // Dispara um evento dizendo "Dados Atualizados!" para que o app.js/ui.js redesenhe o painel
-    window.dispatchEvent(new Event('telemetryUpdated'));
+    const stations = getDB(DB.STAS).filter(s => s && Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lon)));
+    await Promise.allSettled(stations.map(async (st) => {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(st.lat)}&longitude=${encodeURIComponent(st.lon)}&current=precipitation,temperature_2m,relative_humidity_2m,wind_speed_10m`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Open-Meteo indisponível');
+        const data = (await res.json()).current || {};
+        const weather = {
+            precip: Number(data.precipitation) || 0,
+            temp: data.temperature_2m,
+            hum: data.relative_humidity_2m,
+            wind: data.wind_speed_10m,
+            updatedAt: new Date()
+        };
+        weatherByStation.set(String(st.id), weather);
+        weatherByStation.set(String(st.name), weather);
+    }));
+    window.dispatchEvent(new Event('weatherUpdated'));
+    return weatherByStation;
 }
 
-export function exportCSV() {
-    const myStasNames = getScopedStations().map(s => s.name); 
-    const logs = getDB(DB.LOGS).filter(l => myStasNames.includes(l.station)); 
-    if(!logs.length) return alert("Dataset Vazio para o seu Escopo.");
-    
-    let csv = "DataHora,Ponto_Monitoramento,Status_Cancela,Chuva_mm,Temperatura_C,Umidade_Relativa,Vento_kmh\n";
-    logs.forEach(l => csv += `${l.date},${l.station},${l.status},${l.precip},${l.temp},${l.hum},${l.wind}\n`);
-    
-    const a = document.createElement('a'); 
-    a.href = window.URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); 
-    a.download = `SPPM_Dataset_${new Date().getTime()}.csv`; 
+function csvCell(value) {
+    const text = value === undefined || value === null ? '' : String(value);
+    return `"${text.replace(/"/g, '""')}"`;
+}
+
+// sessionEvents: eventos locais da simulação (identificados como simulação).
+export function exportCSV(sessionEvents = []) {
+    const scoped = getScopedStations();
+    const scopedNames = new Set(scoped.map(s => s.name));
+    const stored = getDB(DB.LOGS)
+        .filter(l => l && scopedNames.has(l.station))
+        .map(l => ({
+            date: l.date, station: l.station, status: l.status,
+            event: l.event || 'Registro armazenado',
+            level: l.level, precip: l.precip,
+            source: l.source || 'Registro armazenado'
+        }));
+    const session = (sessionEvents || [])
+        .filter(l => l && scopedNames.has(l.station))
+        .map(l => ({ ...l, source: l.source || 'Simulação (sessão)' }));
+    const rows = [...session, ...stored];
+    if (!rows.length) { alert('Nenhum registro para exportar no seu escopo. Rode um cenário da simulação ou aguarde registros armazenados.'); return; }
+
+    const header = ['DataHora', 'Estacao', 'Status', 'Evento', 'Nivel_cm_simulado', 'Chuva_mm_OpenMeteo_apoio', 'Origem'];
+    const lines = [header.map(csvCell).join(',')];
+    rows.forEach(l => lines.push([l.date, l.station, l.status, l.event, l.level, l.precip, l.source].map(csvCell).join(',')));
+
+    const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `SPPM_registros_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
     a.click();
+    a.remove();
+    setTimeout(() => window.URL.revokeObjectURL(url), 1000);
 }

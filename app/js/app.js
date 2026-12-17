@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. Conecta o listener em tempo real com a nuvem (não sobrescreve mais
     //    dados salvos localmente enquanto o fetch inicial está em andamento —
     //    ver comentário em firebase.js) e, assim que o primeiro snapshot
-    //    chegar, dispara a busca pesada na API do clima.
+    //    chegar, busca apenas o clima de apoio (Open-Meteo), sem gravar logs.
     syncCloudToLocal().then(() => {
         syncAPI();
     }).catch(err => console.log("Carregando em modo offline.", err));
