@@ -5,7 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>SPPM — Sistema de Proteção de Passagens Molhadas</title>
 <meta name="description" content="Infraestrutura inteligente com bloqueio físico automático e monitoramento em tempo real para passagens molhadas. Proteção à vida para municípios e Defesa Civil.">
-<link rel="icon" type="image/png" href="Logo.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="canonical" href="https://sppm.online/">
+<meta name="theme-color" content="#070B14">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="SPPM">
+<meta property="og:title" content="SPPM — Sistema de Proteção de Passagens Molhadas">
+<meta property="og:description" content="Infraestrutura inteligente com bloqueio físico automático e monitoramento em tempo real para passagens molhadas. Proteção à vida para municípios e Defesa Civil.">
+<meta property="og:url" content="https://sppm.online/">
+<meta property="og:image" content="https://sppm.online/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SPPM — Sistema de Proteção de Passagens Molhadas">
+<meta name="twitter:description" content="Bloqueio físico automático e monitoramento em tempo real para passagens molhadas.">
+<meta name="twitter:image" content="https://sppm.online/hero.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -485,7 +498,7 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
 <div class="nav-wrapper">
   <nav class="nav">
     <a href="#top" class="brand">
-      <img data-img="Logo" alt="SPPM">
+      <img src="Logo.jpeg" alt="SPPM" loading="eager" decoding="async">
       <div class="brand-txt">
         <b>SPPM</b>
         <span>Proteção de Passagens Molhadas</span>
@@ -517,7 +530,7 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
 <!-- HERO CINEMATOGRÁFICO COM A FOTO EM TRANSPARÊNCIA -->
 <header class="hero" id="top">
   <div class="hero-backdrop" aria-hidden="true">
-    <img data-img="hero" alt="">
+    <img src="hero.jpg" alt="" loading="eager" fetchpriority="high" decoding="async">
   </div>
 
   <div class="wrap hero-inner">
@@ -578,7 +591,7 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
     <!-- ABA 1 -->
     <div class="showcase-card active" id="stage-0">
       <div class="showcase-photo">
-        <img data-img="hero" alt="Passagem molhada liberada em condições normais">
+        <img src="hero.jpg" alt="Passagem molhada liberada em condições normais" loading="lazy" decoding="async">
         <span class="photo-badge" style="background:rgba(16, 185, 129, 0.88)">Semáforo Verde · Passagem Liberada</span>
       </div>
       <div class="showcase-text">
@@ -595,7 +608,7 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
     <!-- ABA 2 -->
     <div class="showcase-card" id="stage-1">
       <div class="showcase-photo">
-        <img data-img="fix1" alt="Água subindo na passagem molhada e cancelas acionando">
+        <img src="fix1.jpg" alt="Água subindo na passagem molhada e cancelas acionando" loading="lazy" decoding="async">
         <span class="photo-badge" style="background:rgba(234, 88, 12, 0.92)">Nível Crítico · Fechamento Automático</span>
       </div>
       <div class="showcase-text">
@@ -612,7 +625,7 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
     <!-- ABA 3 -->
     <div class="showcase-card" id="stage-2">
       <div class="showcase-photo">
-        <img data-img="fix2" alt="Veículo retido em segurança diante da cancela fechada">
+        <img src="fix2.jpg" alt="Veículo retido em segurança diante da cancela fechada" loading="lazy" decoding="async">
         <span class="photo-badge" style="background:rgba(225, 29, 72, 0.92)">Passagem Interditada · Vidas Salvas</span>
       </div>
       <div class="showcase-text">
@@ -693,7 +706,7 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
     </div>
 
     <div class="clean-slide-container reveal" onclick="abrirZoom()">
-      <img id="painelMainImg" data-img="painel" alt="Centro de Comando e Monitoramento SPPM">
+      <img id="painelMainImg" src="painel.png" alt="Centro de Comando e Monitoramento SPPM" loading="lazy" decoding="async">
       <div class="slide-expand-pill">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
         Clique para visualizar em tela cheia
@@ -704,7 +717,7 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
 
 <div class="lightbox" id="lightbox" onclick="fecharZoom()">
   <button class="lightbox-close" onclick="fecharZoom()">Fechar ✕</button>
-  <img id="lightboxImg" src="" alt="Centro de Comando SPPM Ampliado">
+  <img id="lightboxImg" alt="Centro de Comando SPPM Ampliado" loading="lazy" decoding="async">
 </div>
 
 <!-- DADOS REAIS E IMPACTO (BENTO GRID) -->
@@ -945,7 +958,7 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
         </div>
 
         <div class="contact-visual-card">
-          <img data-img="fix2" alt="Sistema SPPM protegendo passagem molhada">
+          <img src="fix2.jpg" alt="Sistema SPPM protegendo passagem molhada" loading="lazy" decoding="async">
           <div class="contact-visual-overlay">
             <strong style="font-size:0.95rem">Prevenção ativa que salva vidas</strong>
             <span style="font-size:0.8rem;opacity:0.85">Implantação modular rápida sem interditar a via por meses.</span>
@@ -1014,14 +1027,14 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
       </div>
       <div class="partner-logos">
         <div class="p-logo-item">
-          <img data-img="ufc logo" alt="Logo UFC">
+          <img src="ufc%20logo.png" alt="Logo UFC" loading="lazy" decoding="async">
           <div>
             <b>UFC</b>
             <span>Universidade Federal do Ceará</span>
           </div>
         </div>
         <div class="p-logo-item">
-          <img data-img="partec logo" alt="Logo Partec">
+          <img src="partec%20logo.png" alt="Logo Partec" loading="lazy" decoding="async">
           <div>
             <b>PARTEC</b>
             <span>Parque Tecnológico da UFC</span>
@@ -1033,10 +1046,10 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
     <div class="footer-cols">
       <div>
         <div class="brand" style="margin-bottom:14px">
-          <img data-img="Logo" alt="SPPM">
+          <img src="Logo.jpeg" alt="SPPM" loading="lazy" decoding="async">
           <div class="brand-txt">
             <b>SPPM</b>
-            <span>Sistema de Proteção de Passagem Molhada</span>
+            <span>Sistema de Proteção de Passagens Molhadas</span>
           </div>
         </div>
         <p style="font-size:0.88rem;color:var(--text-muted);max-width:34ch">
@@ -1083,21 +1096,6 @@ footer { background: var(--bg-alt); border-top: 1px solid var(--border); padding
 </footer>
 
 <script>
-// Carregador Automático de Imagens
-(function resolveImages() {
-  const exts = ['.png', '.jpg', '.jpeg', '.PNG', '.JPG', '.JPEG', '.webp'];
-  document.querySelectorAll('img[data-img]').forEach(function(img) {
-    const base = img.getAttribute('data-img');
-    let i = 0;
-    function tryNext() {
-      if (i >= exts.length) return;
-      img.src = encodeURI(base + exts[i++]);
-    }
-    img.onerror = tryNext;
-    tryNext();
-  });
-})();
-
 // Alternância de Tema
 (function setupTheme() {
   const root = document.documentElement;
@@ -1150,9 +1148,17 @@ document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
 // Envio de Contato
 function enviarContato(canal) {
-  const nome = document.getElementById('fNome').value.trim() || 'Não informado';
-  const cargo = document.getElementById('fCargo').value.trim() || 'Não informado';
-  const municipio = document.getElementById('fMunicipio').value.trim() || 'Não informado';
+  const nome = document.getElementById('fNome').value.trim();
+  const cargo = document.getElementById('fCargo').value.trim();
+  const municipio = document.getElementById('fMunicipio').value.trim();
+  const obrigatorios = [['fNome', nome], ['fCargo', cargo], ['fMunicipio', municipio]];
+  const faltando = obrigatorios.find(([, valor]) => !valor);
+  if (faltando) {
+    const campo = document.getElementById(faltando[0]);
+    campo.focus();
+    campo.reportValidity();
+    return;
+  }
   const interesse = document.getElementById('fQtd').value;
   const msg = document.getElementById('fMsg').value.trim() || 'Gostaria de solicitar uma apresentação e proposta do SPPM.';
 
@@ -1166,7 +1172,7 @@ function enviarContato(canal) {
     `• *Mensagem:* ${msg}`;
 
   if (canal === 'whats') {
-    const numeroWhatsApp = ""; // Ex: "5585999999999"
+    const numeroWhatsApp = "558589286660";
     const url = numeroWhatsApp
       ? `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(texto)}`
       : `https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`;
