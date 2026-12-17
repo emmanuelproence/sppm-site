@@ -70,20 +70,43 @@
 
     <!-- TELA LOGIN -->
     <div id="login-screen" style="display: none;">
-        <div class="login-panel">
-            <!-- Logo base64 para não quebrar se a imagem não carregar -->
-            <img src="../Logo.jpeg" alt="Logo SPPM" style="max-width: 150px; height: auto;">            
-            <h1 style="color: var(--text-white);">SPPM</h1>
-            <p style="color: var(--text-muted); margin-bottom: 6px; font-size: 0.95rem; font-weight:600;">Centro de Comando e Monitoramento</p>
-            <p style="color: var(--text-muted); margin-bottom: 22px; font-size: 0.82rem;">Acesso restrito à operação · <span style="color:var(--color-green)">● Sistema Operacional</span></p>
-            <form id="form-login">
-                <div class="form-group"><input type="email" id="login-user" class="form-control" placeholder="E-mail" required autocomplete="off"></div>
-                <div class="form-group"><input type="password" id="login-pass" class="form-control" placeholder="Senha" required></div>
-                <button type="submit" class="btn btn-primary" style="width:100%" id="btn-login-submit">Acessar Sistema</button>
-            </form>
-            <div id="login-error" style="color: var(--color-red); margin-top: 15px; font-size: 0.8rem; display: none;">Credenciais inválidas. Verifique os dados.</div>
-        </div>
+        <section class="login-hero" aria-label="SPPM — Sistema de Proteção de Passagens Molhadas">
+            <div class="login-hero-content">
+                <div class="login-brand"><img src="../Logo.jpeg" alt="" onerror="this.style.display='none'"><span>SPPM</span></div>
+                <p class="login-eyebrow">Sistema de Proteção de Passagens Molhadas</p>
+                <h2>A próxima enxurrada não precisa virar tragédia.</h2>
+                <p class="login-hero-sub">Bloqueio físico automático, alertas à Defesa Civil e clima real dos pontos monitorados — num só Centro de Comando.</p>
+                <ul class="login-features">
+                    <li><i class="ph ph-barricade"></i><span><strong>Bloqueio em menos de 30s</strong><small>Cancela, semáforo e sirene na travessia</small></span></li>
+                    <li><i class="ph ph-sun"></i><span><strong>Energia solar, sem internet</strong><small>Fecha mesmo com a rede e a energia caídas</small></span></li>
+                    <li><i class="ph ph-cloud-rain"></i><span><strong>Alertas e clima real</strong><small>Defesa Civil avisada e histórico de cada ponto</small></span></li>
+                </ul>
+            </div>
+        </section>
+        <section class="login-side">
+            <div class="login-panel">
+                <img class="login-logo" src="../Logo.jpeg" alt="Logo SPPM" onerror="this.style.display='none'">
+                <h1>Centro de Comando<br>e Monitoramento</h1>
+                <span class="login-chip"><span class="dot green"></span>Sistema Operacional</span>
+                <form id="form-login">
+                    <div class="form-group">
+                        <label for="login-user">E-mail</label>
+                        <div class="login-field"><i class="ph ph-envelope-simple"></i><input type="email" id="login-user" class="form-control" placeholder="seu@email.com" required autocomplete="email" inputmode="email"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-pass">Senha</label>
+                        <div class="login-field"><i class="ph ph-lock-key"></i><input type="password" id="login-pass" class="form-control" placeholder="Sua senha" required autocomplete="current-password"><button type="button" class="login-toggle-pass" id="btn-toggle-pass" aria-label="Mostrar senha" aria-pressed="false"><i class="ph ph-eye"></i></button></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary login-submit" id="btn-login-submit">Acessar o Centro de Comando <i class="ph ph-arrow-right"></i></button>
+                </form>
+                <div id="login-error" role="alert" style="display: none;">Credenciais inválidas. Verifique os dados.</div>
+                <p class="login-foot">Acesso restrito à operação · <a href="../">Voltar ao site SPPM</a></p>
+            </div>
+        </section>
     </div>
+    <script>
+    (function(){var b=document.getElementById('btn-toggle-pass'),i=document.getElementById('login-pass');if(!b||!i)return;b.addEventListener('click',function(){var show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');b.innerHTML='<i class="ph '+(show?'ph-eye-slash':'ph-eye')+'"></i>';i.focus();});})();
+    </script>
 
     <!-- SISTEMA -->
     <div id="app-layout">
