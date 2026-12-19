@@ -24,3 +24,16 @@
 #view-radar-agro .ra-step{padding:16px}
 #view-radar-agro .ra-step b{color:#4ade80}
 #view-radar-agro .ra-step p{color:var(--text-muted,#94a3b8);font-size:.8rem;line-height:1.5;margin-top:6px}
+#view-radar-agro .ra-semaforo{display:flex;gap:14px;align-items:center;padding:18px;margin-bottom:16px}
+#view-radar-agro .ra-light{width:54px;height:54px;border-radius:50%;flex:none;background:#fbbf24;box-shadow:0 0 24px rgba(251,191,36,.5)}
+#view-radar-agro .ra-light.ok{background:#4ade80;box-shadow:0 0 24px rgba(74,222,128,.5)}
+#view-radar-agro .ra-light.bad{background:#f87171;box-shadow:0 0 24px rgba(248,113,113,.5)}
+#view-radar-agro .ra-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:16px}
+#view-radar-agro .ra-tool{padding:16px}
+#view-radar-agro .ra-tool input,#view-radar-agro .ra-tool textarea{width:100%;background:rgba(15,23,42,.8);color:#e2e8f0;border:1px solid var(--border-color,#334155);border-radius:8px;padding:9px 11px;margin:6px 0}
+#view-radar-agro .ra-out{font-size:.85rem;line-height:1.6;color:#e2e8f0;margin-top:8px;word-break:break-word}
+#view-radar-agro .ra-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+#view-radar-agro .ra-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+#view-radar-agro .ra-item{padding:14px;font-size:.82rem;line-height:1.5;color:var(--text-muted,#94a3b8)}
+#view-radar-agro .ra-item b{color:var(--text-white,#fff)}
+#view-radar-agro .ra-item .ra-badge{margin-top:8px}
