@@ -3,7 +3,8 @@
   const KEY = 'sppm-prefs-v1';
   const DEFAULTS = { tema: 'escuro', destaque: '#249bff', idioma: 'pt', densidade: 'confortavel',
     fonte: '100', contraste: false, movimento: false, alertasSonoros: false, notificacoes: true,
-    unidadeNivel: 'cm', formatoHora: '24h', telaInicial: 'view-dashboard' };
+    unidadeNivel: 'cm', formatoHora: '24h', telaInicial: 'view-dashboard', nomeExibicao: '', camadaMapa: 'satelite',
+    limiarAlerta: '50', limiarInterdicao: '90', climaMin: '10', camadaWindy: 'chuva', ticker: true, sidebarRecolhida: false };
   let prefs = { ...DEFAULTS };
   try { prefs = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 
@@ -28,6 +29,9 @@
     document.documentElement.style.setProperty('--pref-accent', prefs.destaque);
     document.documentElement.style.setProperty('--color-blue', prefs.destaque);
     document.documentElement.style.fontSize = prefs.fonte + '%';
+    const nomeEl=document.getElementById('active-user-name'); if(nomeEl && prefs.nomeExibicao) nomeEl.textContent=prefs.nomeExibicao;
+    const tick=document.querySelector('.ops-ticker'); if(tick) tick.style.display=prefs.ticker?'':'none';
+    document.querySelector('.sidebar')?.classList.toggle('collapsed', !!prefs.sidebarRecolhida);
     document.documentElement.lang = prefs.idioma === 'pt' ? 'pt-BR' : prefs.idioma;
     document.querySelectorAll('.nav-item[data-target]').forEach(li => {
       const t = NAV[li.dataset.target]; if (!t) return;
@@ -73,6 +77,21 @@
         tog('pref-som', 'Alertas sonoros', prefs.alertasSonoros) +
         '<div class="pref-row"><span>Restaurar padrões</span><button class="btn btn-outline" id="pref-reset" type="button">Restaurar</button></div>' +
         '<p style="margin-top:10px">As preferências ficam salvas neste navegador, por usuário do aparelho. Sincronizar entre dispositivos entra quando ligarmos ao perfil no Firebase.</p></div>' +
+      '<div class="panel pref-card"><h3>Perfil</h3><p>Como você aparece no painel.</p>' +
+        '<div class="pref-row"><span>Nome de exibição</span><input id="pref-nome" type="text" placeholder="Seu nome" value="' + (prefs.nomeExibicao||'') + '" style="background:rgba(15,23,42,.85);color:#e2e8f0;border:1px solid var(--border-color,#334155);border-radius:8px;padding:8px 10px"></div>' +
+        tog('pref-sidebar','Menu lateral recolhido',prefs.sidebarRecolhida) +
+        tog('pref-ticker','Mostrar faixa de resumo (ticker)',prefs.ticker) + '</div>' +
+      '<div class="panel pref-card"><h3>Mapa e clima</h3><p>Camadas e ritmo de atualização.</p>' +
+        sel('pref-camada','Camada padrão do mapa',[['satelite','Satélite'],['ruas','Ruas'],['hibrido','Híbrido']],prefs.camadaMapa) +
+        sel('pref-windy','Camada padrão do Windy',[['chuva','Chuva'],['vento','Vento'],['temperatura','Temperatura'],['nuvens','Nuvens']],prefs.camadaWindy) +
+        sel('pref-clima','Atualizar clima a cada',[['5','5 min'],['10','10 min'],['30','30 min'],['60','1 hora']],prefs.climaMin) + '</div>' +
+      '<div class="panel pref-card"><h3>Limiares de alerta</h3><p>Níveis do modelo operacional que disparam alerta e interdição.</p>' +
+        sel('pref-alerta','Alerta a partir de',[['40','40 cm'],['50','50 cm'],['60','60 cm']],prefs.limiarAlerta) +
+        sel('pref-interdicao','Interdição a partir de',[['80','80 cm'],['90','90 cm'],['100','100 cm']],prefs.limiarInterdicao) +
+        '<p style="margin-top:8px">Valores de referência da operação; a regra oficial continua a do sistema até o admin confirmar.</p></div>' +
+      '<div class="panel pref-card"><h3>Meus dados</h3><p>Leve suas preferências para outro aparelho.</p>' +
+        '<div class="pref-row"><span>Exportar preferências</span><button class="btn btn-outline" id="pref-export" type="button">Baixar JSON</button></div>' +
+        '<div class="pref-row"><span>Importar preferências</span><label class="btn btn-outline" style="cursor:pointer">Escolher arquivo<input id="pref-import" type="file" accept="application/json" style="display:none"></label></div></div>' +
       '</div>';
     host.prepend(root);
     const bind = (id, key, isCheck) => { const el = document.getElementById(id); if (el) el.addEventListener('change', () => { prefs[key] = isCheck ? el.checked : el.value; apply(); }); };
@@ -80,6 +99,12 @@
     bind('pref-idioma','idioma'); bind('pref-unidade','unidadeNivel'); bind('pref-hora','formatoHora'); bind('pref-inicial','telaInicial');
     bind('pref-contraste','contraste',true); bind('pref-movimento','movimento',true);
     bind('pref-notif','notificacoes',true); bind('pref-som','alertasSonoros',true);
+    bind('pref-camada','camadaMapa'); bind('pref-windy','camadaWindy'); bind('pref-clima','climaMin');
+    bind('pref-alerta','limiarAlerta'); bind('pref-interdicao','limiarInterdicao');
+    bind('pref-ticker','ticker',true); bind('pref-sidebar','sidebarRecolhida',true);
+    const nome=document.getElementById('pref-nome'); if(nome) nome.addEventListener('input',()=>{prefs.nomeExibicao=nome.value;apply();});
+    const exp=document.getElementById('pref-export'); if(exp) exp.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(prefs,null,2)],{type:'application/json'}));a.download='sppm-preferencias.json';a.click();URL.revokeObjectURL(a.href);};
+    const imp=document.getElementById('pref-import'); if(imp) imp.onchange=()=>{const f=imp.files[0];if(!f)return;f.text().then(t=>{try{prefs={...DEFAULTS,...JSON.parse(t)};apply();root.remove();render();}catch(e){alert('Arquivo de preferências inválido.');}});};
     root.querySelectorAll('.pref-swatch').forEach(b => b.onclick = () => {
       prefs.destaque = b.dataset.cor;
       root.querySelectorAll('.pref-swatch').forEach(x => x.classList.toggle('on', x === b)); apply();
