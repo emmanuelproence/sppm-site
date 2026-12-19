@@ -20,6 +20,7 @@
 
     <!-- ARQUIVO DE ESTILOS -->
     <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/radar-agro.css">
 </head>
 <body>
 
@@ -121,6 +122,7 @@
                     <div style="display:flex; align-items:center; gap:12px;"><i class="ph ph-bell"></i> Alertas</div>
                     <span style="background:var(--color-red); color:white; padding:2px 6px; border-radius:12px; font-size:0.6rem; font-weight:700;" id="badge-alertas">0</span>
                 </li>
+                <li class="nav-item" data-target="view-radar-agro"><i class="ph ph-plant"></i> Radar Agro</li>
                 <li class="nav-item" data-target="view-relatorios"><i class="ph ph-file-csv"></i> Relatórios</li>
                 <li class="nav-item" data-target="view-manutencao"><i class="ph ph-wrench"></i> Manutenção (O.S.)</li>
                 
@@ -225,6 +227,89 @@
                     <div id="climate-content" aria-live="polite"><div class="empty-state">Buscando clima real do ponto selecionado…</div></div>
                 </div>
 
+            </section>
+
+            <!-- VIEW: RADAR AGRO (sensoriamento remoto e irrigação) -->
+            <section id="view-radar-agro" class="view-section">
+                <div class="ra-hero">
+                    <div>
+                        <div class="ra-title">Radar <span>Agro</span></div>
+                        <p class="ra-sub">Sensoriamento remoto e manejo de irrigação para perímetros irrigados do Ceará — espaço de estudo do projeto de extensão do DENA/UFC com o DNOCS: estações de baixo custo (ESP32), pluviômetro de báscula, tensiômetro digital e plataforma de decisão.</p>
+                    </div>
+                    <div class="ra-controls">
+                        <select id="ra-area" aria-label="Área monitorada">
+                            <option value="jaguaruana">Jaguaruana · Perímetro DNOCS</option>
+                            <option value="pentecoste">Pentecoste · Fazenda Vale do Curu (UFC)</option>
+                            <option value="pici">Fortaleza · Campus do Pici (DENA/UFC)</option>
+                            <option value="curu">São Luís do Curu · Vale do Curu</option>
+                        </select>
+                        <button class="btn btn-outline" id="ra-refresh" type="button"><i class="ph ph-arrows-clockwise"></i> Atualizar</button>
+                        <button class="btn btn-outline" id="ra-csv" type="button"><i class="ph ph-file-csv"></i> Exportar CSV</button>
+                    </div>
+                </div>
+                <div class="ra-grid">
+                    <div class="panel ra-kpi"><small>Temperatura do ar</small><strong id="ra-temp">—</strong><em id="ra-temp-sub">carregando…</em></div>
+                    <div class="panel ra-kpi"><small>ETo de hoje (FAO)</small><strong id="ra-eto">—</strong><em id="ra-eto-sub">evapotranspiração de referência</em></div>
+                    <div class="panel ra-kpi"><small>Lâmina de irrigação sugerida</small><strong id="ra-lamina">—</strong><em id="ra-lamina-sub">ETo − chuva prevista</em></div>
+                    <div class="panel ra-kpi"><small>Umidade do solo (3–9 cm)</small><strong id="ra-soil">—</strong><em id="ra-soil-sub">sensoriamento Open-Meteo</em></div>
+                    <div class="panel ra-kpi"><small>Tensão da água no solo</small><strong id="ra-tensao">—</strong><em id="ra-tensao-sub">modelo do tensiômetro digital</em></div>
+                    <div class="panel ra-kpi"><small>Janela de pulverização</small><strong id="ra-spray">—</strong><em id="ra-spray-sub">vento, temperatura e umidade</em></div>
+                </div>
+                <div class="ra-cols">
+                    <div class="panel"><div class="panel-header"><span class="panel-title"><i class="ph ph-satellite"></i> Imagem de satélite da área</span></div><div id="ra-map"></div>
+                    <p class="ra-note" style="margin-top:10px">Base de imagens Esri. Próximo passo do estudo: camadas Sentinel-2 (NDVI/NDWI) para vigor da vegetação e umidade superficial por talhão.</p></div>
+                    <div class="panel"><div class="panel-header"><span class="panel-title">Sensores do protótipo</span></div>
+                        <div class="ra-row"><span>Pluviômetro de báscula (impressão 3D)</span><span class="ra-badge ra-warn">em prototipagem</span></div>
+                        <div class="ra-row"><span>Tensiômetro digital automatizado</span><span class="ra-badge ra-warn">em prototipagem</span></div>
+                        <div class="ra-row"><span>Estação ESP32 · Wi-Fi/MQTT · microSD</span><span class="ra-badge ra-warn">montagem</span></div>
+                        <div class="ra-row"><span>Clima e solo Open-Meteo</span><span class="ra-badge ra-ok">tempo real</span></div>
+                        <div class="ra-row"><span>Calibração vs. estação DENA/UFC</span><span class="ra-badge ra-bad">etapa futura</span></div>
+                        <p class="ra-note" style="margin-top:10px">Meta do projeto: reduzir em pelo menos 20% o consumo de água na irrigação e democratizar o monitoramento para a agricultura familiar do semiárido.</p>
+                    </div>
+                </div>
+                <div class="panel" style="margin-bottom:16px"><div class="panel-header"><span class="panel-title">Chuva x evapotranspiração — próximas 48 h</span></div><div class="ra-chart"><canvas id="ra-chart"></canvas></div>
+                <p class="ra-note" id="ra-status" style="margin-top:10px">Abra a aba para carregar os dados.</p></div>
+                <div class="panel ra-semaforo"><div class="ra-light" id="ra-light"></div><div><div class="panel-title">Semáforo de 3 segundos</div><div id="ra-semaforo-txt" style="font-size:1.15rem;font-weight:800;color:var(--text-white)">Carregando decisão…</div><p class="ra-note">Para o agricultor familiar bater o olho no celular e decidir: irrigar, aguardar ou evitar pulverizar.</p></div></div>
+                <div class="ra-tools">
+                    <div class="panel ra-tool"><span class="panel-title">Calculadora de calibração pareada</span>
+                        <p class="ra-note">Cole pares referência,protótipo (um por linha). Calcula R², RMSE, MAE, Willmott (d) e confiança (c = r × d) — itens 13 e 22.</p>
+                        <textarea id="ra-cal" rows="5">10,9.6
+20,19.1
+30,29.4
+40,38.2
+50,49.0</textarea>
+                        <button class="btn btn-outline" id="ra-cal-btn" type="button">Calcular métricas</button>
+                        <div class="ra-out" id="ra-cal-out"></div></div>
+                    <div class="panel ra-tool"><span class="panel-title">Custo-benefício vs. estação comercial</span>
+                        <p class="ra-note">Item 38: compare o sistema de baixo custo com estações de R$ 15 mil–80 mil.</p>
+                        <label class="ra-note">Nº de estações<input id="ra-qtd" type="number" value="10" min="1"></label>
+                        <label class="ra-note">Custo montado por estação (R$)<input id="ra-custo" type="number" value="1800" min="0"></label>
+                        <button class="btn btn-outline" id="ra-custo-btn" type="button">Comparar</button>
+                        <div class="ra-out" id="ra-custo-out"></div></div>
+                    <div class="panel ra-tool"><span class="panel-title">Gerador de tópico MQTT</span>
+                        <p class="ra-note">Item 1: tópicos versionados separando telemetria de comandos/OTA.</p>
+                        <label class="ra-note">Estação<input id="ra-est" value="jaguaruana-01"></label>
+                        <label class="ra-note">Sensor<input id="ra-sen" value="tensiometro"></label>
+                        <button class="btn btn-outline" id="ra-mqtt-btn" type="button">Gerar tópicos</button>
+                        <div class="ra-out" id="ra-mqtt-out"></div></div>
+                    <div class="panel ra-tool"><span class="panel-title">Glossário rápido</span>
+                        <div class="ra-row"><span><b>kPa</b></span><span>força com que o solo segura a água</span></div>
+                        <div class="ra-row"><span><b>ETo</b></span><span>água que o clima “pede” por dia (mm)</span></div>
+                        <div class="ra-row"><span><b>mm/h</b></span><span>intensidade da chuva</span></div>
+                        <div class="ra-row"><span><b>Willmott (d)</b></span><span>concordância com a referência (0–1)</span></div>
+                        <div class="ra-row"><span><b>NDVI</b></span><span>vigor da vegetação por satélite</span></div></div>
+                </div>
+                <div class="panel" style="margin-bottom:16px"><div class="panel-header"><span class="panel-title">Arquitetura completa — 55 módulos do Radar Agro</span></div>
+                <p class="ra-note">Roadmap vivo do projeto: o que já roda neste protótipo, o que entra na próxima etapa e o que depende de backend/infraestrutura. Filtre por frente:</p>
+                <div class="ra-filters" id="ra-filters"></div>
+                <div class="ra-items" id="ra-items"></div></div>
+                <div class="ra-steps">
+                    <div class="panel ra-step"><b>1 · Sensores</b><p>Integrar sensores comerciais de baixo custo ao ESP32, com RTC, microSD e transmissão MQTT.</p></div>
+                    <div class="panel ra-step"><b>2 · Protótipos</b><p>Pluviômetro de báscula e tensiômetro digital em impressão 3D, robustos para campo.</p></div>
+                    <div class="panel ra-step"><b>3 · Calibração</b><p>Comparar com instrumentos de referência do DENA/UFC: R², RMSE, índice de Willmott e ANOVA.</p></div>
+                    <div class="panel ra-step"><b>4 · Campo</b><p>Validar no Pici, Vale do Curu e Jaguaruana (DNOCS), nas quadras chuvosa e seca.</p></div>
+                    <div class="panel ra-step"><b>5 · Plataforma</b><p>Dashboards, ETo, janela de pulverização, lâmina de irrigação, histórico e relatórios.</p></div>
+                </div>
             </section>
 
             <!-- VIEW: MAPA FULL -->
@@ -369,6 +454,7 @@
     
     <!-- PONTO DE ENTRADA MODULAR DO JAVASCRIPT (TOTALMENTE CORRIGIDO) -->
     <script type="module" src="./js/app.js?v=20261217b"></script>
+    <script src="./js/radar-agro.js?v=20261218"></script>
 
 </body>
 </html>
