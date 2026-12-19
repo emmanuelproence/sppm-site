@@ -167,6 +167,29 @@
             <section id="view-dashboard" class="view-section active">
                 <div class="ops-ticker" aria-label="Resumo operacional"><div class="ops-ticker-track" id="ops-ticker-track"><span>Centro de Comando e Monitoramento · carregando condições dos pontos monitorados…</span></div></div>
 
+                <div class="grid-layout">
+                    <div class="panel card-map">
+                        <div class="map-overlay-title">Mapa de Operação — Ceará</div>
+                        <div id="map-container"></div>
+                        <div style="position: absolute; bottom: 15px; left: 15px; z-index: 400; display: flex; gap: 12px; background: rgba(17, 26, 41, 0.85); padding: 8px 14px; border-radius: 8px; font-size: 0.7rem; font-weight: 600;">
+                            <span><span class="dot green"></span> Seguro</span><span><span class="dot yellow"></span> Alerta</span><span><span class="dot red"></span> Crítico</span>
+                        </div>
+                    </div>
+                    <div class="panel card-resumo">
+                        <div class="panel-header"><span class="panel-title">Resumo dos Sistemas</span></div>
+                        <div class="resumo-grid">
+                            <!-- Os cartões de KPI flutuantes serão gerados aqui pelo JS moduar -->
+                        </div>
+                    </div>
+                    <div class="panel card-alertas">
+                        <div class="panel-header"><span class="panel-title">Últimos Alertas</span><a class="btn btn-outline" style="padding:4px 8px; font-size:0.7rem;" onclick="document.querySelector(`[data-target='view-alertas']`).click()">Ver tudo</a></div>
+                        <div class="alert-list" id="dashboard-alerts"></div>
+                    </div>
+                    <div class="panel card-evolucao"><div class="panel-header"><span class="panel-title">Nível do modelo operacional (cm)</span></div><div class="chart-wrapper"><canvas id="evolucaoChart"></canvas></div></div>
+                    <div class="panel card-historico"><div class="panel-header"><span class="panel-title">Eventos e bloqueios</span></div><div class="chart-wrapper"><canvas id="historicoChart"></canvas></div></div>
+                    <div class="panel card-regiao"><div class="panel-header"><span class="panel-title">Sistemas por Região</span></div><div style="display:flex; align-items:center; height:100%"><div style="width:50%; height:100%"><canvas id="regiaoChart"></canvas></div><div id="regiao-legend" style="width:50%; display:flex; flex-direction:column; gap:8px; font-size:0.7rem;"></div></div></div>
+                </div>
+
                 <div class="sim-panel panel" aria-label="Cenários de operação">
                     <div class="sim-panel-head">
                         <div>
@@ -202,28 +225,6 @@
                     <div id="climate-content" aria-live="polite"><div class="empty-state">Buscando clima real do ponto selecionado…</div></div>
                 </div>
 
-                <div class="grid-layout">
-                    <div class="panel card-map">
-                        <div class="map-overlay-title">Mapa de Operação — Ceará</div>
-                        <div id="map-container"></div>
-                        <div style="position: absolute; bottom: 15px; left: 15px; z-index: 400; display: flex; gap: 12px; background: rgba(17, 26, 41, 0.85); padding: 8px 14px; border-radius: 8px; font-size: 0.7rem; font-weight: 600;">
-                            <span><span class="dot green"></span> Seguro</span><span><span class="dot yellow"></span> Alerta</span><span><span class="dot red"></span> Crítico</span>
-                        </div>
-                    </div>
-                    <div class="panel card-resumo">
-                        <div class="panel-header"><span class="panel-title">Resumo dos Sistemas</span></div>
-                        <div class="resumo-grid">
-                            <!-- Os cartões de KPI flutuantes serão gerados aqui pelo JS moduar -->
-                        </div>
-                    </div>
-                    <div class="panel card-alertas">
-                        <div class="panel-header"><span class="panel-title">Últimos Alertas</span><a class="btn btn-outline" style="padding:4px 8px; font-size:0.7rem;" onclick="document.querySelector(`[data-target='view-alertas']`).click()">Ver tudo</a></div>
-                        <div class="alert-list" id="dashboard-alerts"></div>
-                    </div>
-                    <div class="panel card-evolucao"><div class="panel-header"><span class="panel-title">Nível do modelo operacional (cm)</span></div><div class="chart-wrapper"><canvas id="evolucaoChart"></canvas></div></div>
-                    <div class="panel card-historico"><div class="panel-header"><span class="panel-title">Eventos e bloqueios</span></div><div class="chart-wrapper"><canvas id="historicoChart"></canvas></div></div>
-                    <div class="panel card-regiao"><div class="panel-header"><span class="panel-title">Sistemas por Região</span></div><div style="display:flex; align-items:center; height:100%"><div style="width:50%; height:100%"><canvas id="regiaoChart"></canvas></div><div id="regiao-legend" style="width:50%; display:flex; flex-direction:column; gap:8px; font-size:0.7rem;"></div></div></div>
-                </div>
             </section>
 
             <!-- VIEW: MAPA FULL -->
