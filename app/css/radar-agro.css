@@ -1,0 +1,26 @@
+/* Radar Agro — espaço isolado (sensoriamento remoto e irrigação) */
+#view-radar-agro .ra-hero{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+#view-radar-agro .ra-title{font-size:1.6rem;font-weight:800;color:var(--text-white,#fff)}
+#view-radar-agro .ra-title span{color:#4ade80}
+#view-radar-agro .ra-sub{color:var(--text-muted,#94a3b8);font-size:.85rem;max-width:720px;margin-top:4px}
+#view-radar-agro .ra-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#view-radar-agro select{background:rgba(15,23,42,.8);color:#e2e8f0;border:1px solid var(--border-color,#334155);border-radius:8px;padding:9px 12px;font-weight:600}
+#view-radar-agro .ra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+#view-radar-agro .ra-kpi{padding:16px}
+#view-radar-agro .ra-kpi small{color:var(--text-muted,#94a3b8);font-weight:700;text-transform:uppercase;font-size:.65rem;letter-spacing:.5px}
+#view-radar-agro .ra-kpi strong{display:block;font-size:1.7rem;color:var(--text-white,#fff);margin:6px 0 2px}
+#view-radar-agro .ra-kpi em{font-style:normal;color:var(--text-muted,#94a3b8);font-size:.75rem}
+#view-radar-agro .ra-cols{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:900px){#view-radar-agro .ra-cols{grid-template-columns:1fr}}
+#ra-map{height:380px;border-radius:10px;z-index:1}
+#view-radar-agro .ra-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:800}
+#view-radar-agro .ra-ok{background:rgba(74,222,128,.15);color:#4ade80}
+#view-radar-agro .ra-warn{background:rgba(251,191,36,.15);color:#fbbf24}
+#view-radar-agro .ra-bad{background:rgba(248,113,113,.15);color:#f87171}
+#view-radar-agro .ra-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(148,163,184,.12);font-size:.85rem}
+#view-radar-agro .ra-note{color:var(--text-muted,#94a3b8);font-size:.75rem;line-height:1.5}
+#view-radar-agro .ra-chart{height:260px}
+#view-radar-agro .ra-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+#view-radar-agro .ra-step{padding:16px}
+#view-radar-agro .ra-step b{color:#4ade80}
+#view-radar-agro .ra-step p{color:var(--text-muted,#94a3b8);font-size:.8rem;line-height:1.5;margin-top:6px}

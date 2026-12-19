@@ -20,6 +20,7 @@
 
     <!-- ARQUIVO DE ESTILOS -->
     <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/radar-agro.css">
 </head>
 <body>
 
@@ -121,6 +122,7 @@
                     <div style="display:flex; align-items:center; gap:12px;"><i class="ph ph-bell"></i> Alertas</div>
                     <span style="background:var(--color-red); color:white; padding:2px 6px; border-radius:12px; font-size:0.6rem; font-weight:700;" id="badge-alertas">0</span>
                 </li>
+                <li class="nav-item" data-target="view-radar-agro"><i class="ph ph-plant"></i> Radar Agro</li>
                 <li class="nav-item" data-target="view-relatorios"><i class="ph ph-file-csv"></i> Relatórios</li>
                 <li class="nav-item" data-target="view-manutencao"><i class="ph ph-wrench"></i> Manutenção (O.S.)</li>
                 
@@ -225,6 +227,55 @@
                     <div id="climate-content" aria-live="polite"><div class="empty-state">Buscando clima real do ponto selecionado…</div></div>
                 </div>
 
+            </section>
+
+            <!-- VIEW: RADAR AGRO (sensoriamento remoto e irrigação) -->
+            <section id="view-radar-agro" class="view-section">
+                <div class="ra-hero">
+                    <div>
+                        <div class="ra-title">Radar <span>Agro</span></div>
+                        <p class="ra-sub">Sensoriamento remoto e manejo de irrigação para perímetros irrigados do Ceará — espaço de estudo do projeto de extensão do DENA/UFC com o DNOCS: estações de baixo custo (ESP32), pluviômetro de báscula, tensiômetro digital e plataforma de decisão.</p>
+                    </div>
+                    <div class="ra-controls">
+                        <select id="ra-area" aria-label="Área monitorada">
+                            <option value="jaguaruana">Jaguaruana · Perímetro DNOCS</option>
+                            <option value="pentecoste">Pentecoste · Fazenda Vale do Curu (UFC)</option>
+                            <option value="pici">Fortaleza · Campus do Pici (DENA/UFC)</option>
+                            <option value="curu">São Luís do Curu · Vale do Curu</option>
+                        </select>
+                        <button class="btn btn-outline" id="ra-refresh" type="button"><i class="ph ph-arrows-clockwise"></i> Atualizar</button>
+                        <button class="btn btn-outline" id="ra-csv" type="button"><i class="ph ph-file-csv"></i> Exportar CSV</button>
+                    </div>
+                </div>
+                <div class="ra-grid">
+                    <div class="panel ra-kpi"><small>Temperatura do ar</small><strong id="ra-temp">—</strong><em id="ra-temp-sub">carregando…</em></div>
+                    <div class="panel ra-kpi"><small>ETo de hoje (FAO)</small><strong id="ra-eto">—</strong><em id="ra-eto-sub">evapotranspiração de referência</em></div>
+                    <div class="panel ra-kpi"><small>Lâmina de irrigação sugerida</small><strong id="ra-lamina">—</strong><em id="ra-lamina-sub">ETo − chuva prevista</em></div>
+                    <div class="panel ra-kpi"><small>Umidade do solo (3–9 cm)</small><strong id="ra-soil">—</strong><em id="ra-soil-sub">sensoriamento Open-Meteo</em></div>
+                    <div class="panel ra-kpi"><small>Tensão da água no solo</small><strong id="ra-tensao">—</strong><em id="ra-tensao-sub">modelo do tensiômetro digital</em></div>
+                    <div class="panel ra-kpi"><small>Janela de pulverização</small><strong id="ra-spray">—</strong><em id="ra-spray-sub">vento, temperatura e umidade</em></div>
+                </div>
+                <div class="ra-cols">
+                    <div class="panel"><div class="panel-header"><span class="panel-title"><i class="ph ph-satellite"></i> Imagem de satélite da área</span></div><div id="ra-map"></div>
+                    <p class="ra-note" style="margin-top:10px">Base de imagens Esri. Próximo passo do estudo: camadas Sentinel-2 (NDVI/NDWI) para vigor da vegetação e umidade superficial por talhão.</p></div>
+                    <div class="panel"><div class="panel-header"><span class="panel-title">Sensores do protótipo</span></div>
+                        <div class="ra-row"><span>Pluviômetro de báscula (impressão 3D)</span><span class="ra-badge ra-warn">em prototipagem</span></div>
+                        <div class="ra-row"><span>Tensiômetro digital automatizado</span><span class="ra-badge ra-warn">em prototipagem</span></div>
+                        <div class="ra-row"><span>Estação ESP32 · Wi-Fi/MQTT · microSD</span><span class="ra-badge ra-warn">montagem</span></div>
+                        <div class="ra-row"><span>Clima e solo Open-Meteo</span><span class="ra-badge ra-ok">tempo real</span></div>
+                        <div class="ra-row"><span>Calibração vs. estação DENA/UFC</span><span class="ra-badge ra-bad">etapa futura</span></div>
+                        <p class="ra-note" style="margin-top:10px">Meta do projeto: reduzir em pelo menos 20% o consumo de água na irrigação e democratizar o monitoramento para a agricultura familiar do semiárido.</p>
+                    </div>
+                </div>
+                <div class="panel" style="margin-bottom:16px"><div class="panel-header"><span class="panel-title">Chuva x evapotranspiração — próximas 48 h</span></div><div class="ra-chart"><canvas id="ra-chart"></canvas></div>
+                <p class="ra-note" id="ra-status" style="margin-top:10px">Abra a aba para carregar os dados.</p></div>
+                <div class="ra-steps">
+                    <div class="panel ra-step"><b>1 · Sensores</b><p>Integrar sensores comerciais de baixo custo ao ESP32, com RTC, microSD e transmissão MQTT.</p></div>
+                    <div class="panel ra-step"><b>2 · Protótipos</b><p>Pluviômetro de báscula e tensiômetro digital em impressão 3D, robustos para campo.</p></div>
+                    <div class="panel ra-step"><b>3 · Calibração</b><p>Comparar com instrumentos de referência do DENA/UFC: R², RMSE, índice de Willmott e ANOVA.</p></div>
+                    <div class="panel ra-step"><b>4 · Campo</b><p>Validar no Pici, Vale do Curu e Jaguaruana (DNOCS), nas quadras chuvosa e seca.</p></div>
+                    <div class="panel ra-step"><b>5 · Plataforma</b><p>Dashboards, ETo, janela de pulverização, lâmina de irrigação, histórico e relatórios.</p></div>
+                </div>
             </section>
 
             <!-- VIEW: MAPA FULL -->
@@ -369,6 +420,7 @@
     
     <!-- PONTO DE ENTRADA MODULAR DO JAVASCRIPT (TOTALMENTE CORRIGIDO) -->
     <script type="module" src="./js/app.js?v=20261217b"></script>
+    <script src="./js/radar-agro.js?v=20261218"></script>
 
 </body>
 </html>
